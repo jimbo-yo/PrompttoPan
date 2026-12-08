@@ -211,7 +211,7 @@ test('timeline works back from the serving time', () => {
 test('the timeline sets an alarm in the Clock app for when cooking starts', () => {
   go('timeline');
   let button = [...main().querySelectorAll('button')].find(b => b.textContent.includes('Set alarm'));
-  eq(button.textContent, '⏰ Set alarm for 5:35 PM');
+  eq(button.textContent.trim(), 'Set alarm for 5:35 PM');
   button.click();
   eq(bridgeCalls('setAlarm').pop(), ['setAlarm', 17, 35, `Start cooking: ${meals[0].name}`]);
   setServeAt('00:10');
@@ -484,7 +484,7 @@ test('deleting a recipe takes its steps and the shopping items only it used', ()
   openMeal(1);
   showRecipe(2);
   modal().querySelector('.text-btn.danger').click();
-  assert(modal().textContent.includes('along with 3 shopping item(s) only it uses and 1 timeline step(s)'), modal().textContent);
+  assert(modal().textContent.includes('along with 3 shopping items only it uses and 1 timeline step'), modal().textContent);
   modal().querySelector('.modal-foot .outline').click();
   assert(modal().textContent.includes('Ingredients'), 'Cancel goes back to the recipe');
   confirmDeleteRecipe(2);
@@ -871,7 +871,7 @@ test('Your AI is a setting; the dialogs have one button for it', () => {
   openMeal(1);
   reviseMeal();
   let buttons = [...modal().querySelectorAll('.modal-foot button')].map(b => b.textContent);
-  eq(buttons, ['Ask Claude ↗']);
+  eq(buttons, ['Cancel', 'Ask Claude ↗']);
   modal().querySelector('.modal-foot .primary').click();
   eq(bridgeCalls('sendToAiApp').pop()[1], 'claude');
 });
@@ -1833,7 +1833,7 @@ test('keepers are saved, backed up and restored', () => {
   eq(backup.keepers.length, 1);
   keepers.length = 0;
   receiveBackupFile(JSON.stringify(backup));
-  assert(modal().textContent.includes('1 keeper(s)'), modal().textContent);
+  assert(modal().textContent.includes('1 keeper'), modal().textContent);
   confirmRestore();
   eq(keepers.length, 1);
 });
@@ -1910,12 +1910,12 @@ test('the banner: Android news only in Android browsers, nothing on computers, o
 test('the web version imports by Paste or from a file; the Android app gets Open a file too', () => {
   openImport();
   let android = buttonTexts(modal());
-  assert(android.includes('⤒ Open a file') && !android.includes('▣ Paste'), android.join(' | '));
+  assert(android.includes('Open a file') && !android.includes('Paste'), android.join(' | '));
   asWeb(() => {
     openImport();
     let web = buttonTexts(modal());
-    assert(web.includes('⤒ Open a file'), web.join(' | '));
-    eq(web.includes('▣ Paste'), canPaste(), 'Paste shown where the browser can read the clipboard');
+    assert(web.includes('Open a file'), web.join(' | '));
+    eq(web.includes('Paste'), canPaste(), 'Paste shown where the browser can read the clipboard');
     importPasted(sampleExport);
   });
   eq([meals.length, currentMeal().name], [5, 'Mediterranean chicken bowls'], 'pasted meal imported');
@@ -2431,6 +2431,127 @@ test('web version supports Cook mode voice via Web Speech API, read-aloud fallba
     else delete window.speechSynthesis;
     window.SpeechSynthesisUtterance = savedUtt;
   }
+});
+
+test('pluralization formats singular and plural counts cleanly', () => {
+  eq([plural(0, 'recipe'), plural(1, 'recipe'), plural(3, 'recipe')], ['0 recipes', '1 recipe', '3 recipes']);
+  go('shopping');
+  let headings = [...main().querySelectorAll('.panel')].map(p => p.textContent);
+  assert(headings.some(t => t.includes('Meat & seafood') && t.includes('1 item') && !t.includes('1 items')), '1 item singular');
+  assert(headings.some(t => t.includes('Pantry') && t.includes('4 items')), '4 items plural');
+});
+
+test('dark mode adapts meal banners and active tab accents', () => {
+  go('home');
+  let lightArt = getComputedStyle(main().querySelector('.meal-art')).backgroundImage;
+  openMeal(1);
+  let lightTabBorder = getComputedStyle(main().querySelector('.tab.active')).borderBottomColor;
+  setAppearance('dark');
+  let darkTabBorder = getComputedStyle(main().querySelector('.tab.active')).borderBottomColor;
+  assert(darkTabBorder !== lightTabBorder && darkTabBorder === 'rgb(159, 194, 150)', 'active tab border lightens in dark mode: ' + darkTabBorder);
+  go('home');
+  let darkArt = getComputedStyle(main().querySelector('.meal-art')).backgroundImage;
+  assert(darkArt !== lightArt && darkArt.includes('gradient'), 'meal banner gradient adapts in dark mode: ' + darkArt);
+});
+
+test('Send to pan stays hidden after a meal is saved in the same turn even when closing text follows', () => {
+  connect('grok');
+  newChat('grok');
+  chat.items.push(
+    {role: 'user', text: 'Perfect, send it to the pan'},
+    {role: 'meal', id: 1, name: 'Sunday Italian supper', updated: false},
+    {role: 'assistant', text: 'Done! Enjoy!'}
+  );
+  go('chat');
+  assert(!main().querySelector('.chat-to-pan'), 'hidden when meal was already saved this turn');
+  chat.items.push(
+    {role: 'user', text: 'Can we add garlic bread?'},
+    {role: 'assistant', text: 'Sure, want me to update the meal?'}
+  );
+  render();
+  assert(!!main().querySelector('.chat-to-pan'), 'reappears after a new user message and assistant reply');
+});
+
+test('navigation uses crisp SVG icons and topbar Import is an outline action', () => {
+  eq(document.querySelectorAll('.mobile-nav svg.ico').length, 6, '6 nav SVG icons');
+  let topImport = document.querySelector('.top-actions .top-import');
+  assert(topImport && topImport.classList.contains('outline') && !topImport.classList.contains('primary'), 'topbar Import is outline');
+});
+
+test('meal screen removes redundant navigation buttons and keeps Share, Email, and Revise with AI', () => {
+  openMeal(1);
+  let labels = buttonTexts(main()).map(s => s.trim());
+  assert(labels.includes('Revise with AI') && labels.includes('Share') && labels.includes('Email'), labels.join(' | '));
+  assert(!labels.some(t => t.includes('Open full shopping list') || t.includes('Plan cooking order')), 'no redundant bottom nav buttons');
+  assert(!main().querySelector('.spread .actions [onclick="openImport()"]'), 'no duplicate Import in meal header');
+});
+
+test('meal cards only display capability chips for sections the meal actually has', () => {
+  go('home');
+  let cards = [...main().querySelectorAll('.meal-card')];
+  eq(cards[0].querySelectorAll('.mini-avatars .avatar').length, 3, 'full meal shows recipes, list, timeline');
+  eq(cards[1].querySelectorAll('.mini-avatars .avatar').length, 1, 'recipes-only meal shows only recipes chip');
+});
+
+test('recipe screen uses a compact topbar back button and places Start cooking in the footer', () => {
+  openMeal(1);
+  showRecipe(1);
+  let back = modal().querySelector('.recipe-topbar .recipe-back');
+  assert(back && back.textContent.includes('Sunday Italian supper'), 'recipe topbar back link');
+  assert(modal().querySelector('.modal-foot .cook-start'), 'Start cooking is in modal-foot');
+  back.click();
+  eq(modalOpen(), false, 'back button closes recipe sheet');
+});
+
+test('cards, recipe rows, and recipe links are keyboard-accessible and shopping checkboxes preserve focus', () => {
+  go('home');
+  let card = main().querySelector('.meal-card');
+  eq([card.getAttribute('role'), card.getAttribute('tabindex')], ['button', '0'], 'meal card keyboard attributes');
+  card.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true}));
+  eq(page, 'meal', 'Enter opens meal from card');
+  let row = main().querySelector('.recipe-row');
+  eq([row.getAttribute('role'), row.getAttribute('tabindex')], ['button', '0'], 'recipe row keyboard attributes');
+  row.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true}));
+  assert(modalOpen(), 'Enter opens recipe from row');
+  closeModal();
+  go('shopping');
+  let link = main().querySelector('.recipe-link');
+  eq(link.tagName, 'BUTTON', 'recipe link is a native button');
+  let cb = main().querySelector('input[type="checkbox"][data-item="0"]');
+  cb.focus();
+  cb.checked = true;
+  toggleItem(0, true);
+  assert(document.activeElement && document.activeElement.dataset.item === '0', 'checkbox keeps focus after re-render');
+});
+
+test('AI request modal offers a Cancel button that closes the modal', () => {
+  openMeal(1);
+  reviseMeal();
+  let cancel = [...modal().querySelectorAll('.modal-foot button')].find(b => b.textContent === 'Cancel');
+  assert(cancel, 'Cancel button shown');
+  cancel.click();
+  eq(modalOpen(), false, 'Cancel closes modal');
+});
+
+test('Cook mode guards against accidental exit while a timer is active and structures timer chips for wrapping', () => {
+  openMeal(1);
+  openCook(1);
+  cookStep(1);
+  startCookTimer(120, '2 min');
+  let chip = cookEl().querySelector('.cook-timer-chip');
+  assert(chip.querySelector('.cook-timer-info') && chip.querySelector('.cook-timer-controls'), 'timer chip groups info and controls');
+  cookEl().querySelector('.cook-top .outline').click();
+  let sheet = cookEl().querySelector('.cook-sheet');
+  assert(sheet && sheet.textContent.includes('Leave Cook mode?') && sheet.textContent.includes('1 active timer'), 'exit guard sheet shown');
+  [...sheet.querySelectorAll('button')].find(b => b.textContent.includes('Keep cooking')).click();
+  assert(!cookEl().hidden && !cookEl().querySelector('.cook-sheet') && cook.timers.length === 1, 'Keep cooking keeps timer running');
+  eq(handleBack(), true, 'Back triggers exit guard with active timer');
+  assert(cookEl().querySelector('.cook-sheet') && cookEl().querySelector('.cook-sheet').textContent.includes('Leave Cook mode?'), 'Back opened guard sheet');
+  [...cookEl().querySelectorAll('.cook-sheet button')].find(b => b.textContent.includes('Leave')).click();
+  eq(cookEl().hidden, true, 'confirming leave exits Cook mode');
+  openCook(0);
+  cookEl().querySelector('.cook-top .outline').click();
+  eq(cookEl().hidden, true, 'exiting without active timers closes immediately');
 });
 
 // ---- Report ----

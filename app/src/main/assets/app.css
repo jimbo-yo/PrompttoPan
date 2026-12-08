@@ -52,6 +52,15 @@
   --track: light-dark(#e7ddcb, #3b463c);
   --button-2: light-dark(#eae1cf, #3a453b);
   --name: light-dark(#496548, #eed9b0);
+  --ink: light-dark(#1d211c, #e5e8e1);
+  --ink-muted: light-dark(#585f55, #b0b9ac);
+  --eyebrow-ink: light-dark(#4e5f48, #b2c8a9);
+  --accent: light-dark(#496548, #9fc296);
+  --primary-bg: light-dark(#496548, #7fa377);
+  --primary-ink: light-dark(#ffffff, #141c13);
+  --danger-bg: light-dark(#b5452b, #d86c50);
+  --danger-ink: light-dark(#ffffff, #1c120e);
+  --focus-ring: light-dark(rgb(73 101 72 / .25), rgb(159 194 150 / .32));
   color-scheme: light;
 }
 
@@ -71,7 +80,7 @@ body {
   margin: 0;
   font-family: var(--font-body);
   background: var(--bg);
-  color: light-dark(#1d211c, #e5e8e1);
+  color: var(--ink);
 }
 
 button,
@@ -95,12 +104,22 @@ button:active {
   transform: scale(.98);
 }
 
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible,
+select:focus-visible,
+input[type="checkbox"]:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 /* ---- App shell ---- */
 
 .app {
   min-height: 100vh;
   background-color: var(--bg);
-  color: light-dark(#1d211c, #e5e8e1);
+  color: var(--ink);
 }
 
 .web-notice {
@@ -189,14 +208,31 @@ button:active {
   font-size: 21px;
 }
 
+.ico {
+  width: 1.1em;
+  height: 1.1em;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: -0.18em;
+}
+
+.ico.fill {
+  fill: currentColor;
+  stroke: none;
+}
+
 .top-actions {
   display: flex;
   align-items: center;
   gap: 6px;
 }
 
-.top-actions .primary {
-  padding: 9px 12px;
+.top-actions .top-import {
+  padding: 8px 13px;
   font-size: 14px;
   white-space: nowrap;
 }
@@ -204,7 +240,7 @@ button:active {
 .main {
   width: 100%;
   padding: 20px 14px calc(92px + var(--safe-bottom));
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .mobile-nav {
@@ -222,7 +258,7 @@ button:active {
 
 .mobile-nav button {
   background: transparent;
-  color: light-dark(#6d7569, #a1aa9d);
+  color: var(--ink-muted);
   display: flex;
   flex: 1;
   min-width: 0;
@@ -234,12 +270,21 @@ button:active {
 }
 
 .mobile-nav button.active {
-  color: light-dark(#496548, #c4ddb9);
+  color: var(--accent);
   font-weight: 750;
 }
 
 .mobile-nav span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
   font-size: 19px;
+}
+
+.mobile-nav .ico {
+  width: 21px;
+  height: 21px;
 }
 
 .toast {
@@ -312,7 +357,7 @@ button:active {
   font-size: 14px;
   text-transform: uppercase;
   letter-spacing: 1.5px;
-  color: light-dark(#65755e, #a8bd9f);
+  color: var(--eyebrow-ink);
   font-weight: 750;
   margin-bottom: 10px;
 }
@@ -323,18 +368,18 @@ button:active {
   letter-spacing: -.7px;
   margin: 0 0 10px;
   font-weight: 750;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .subhead {
-  color: light-dark(#6b7167, #a4aca1);
+  color: var(--ink-muted);
   font-size: 16px;
   line-height: 1.55;
   margin: 0 0 20px;
 }
 
 .muted {
-  color: light-dark(#73796f, #a0a99e);
+  color: var(--ink-muted);
 }
 
 .small {
@@ -394,7 +439,7 @@ button:active {
 .empty {
   padding: 20px;
   text-align: center;
-  color: light-dark(#72796e, #a3aca0);
+  color: var(--ink-muted);
 }
 
 .badge {
@@ -409,8 +454,8 @@ button:active {
 /* ---- Buttons and form controls ---- */
 
 .primary {
-  background: #496548;
-  color: white;
+  background: var(--primary-bg);
+  color: var(--primary-ink);
   border-radius: 99px;
   padding: 12px 19px;
   font-size: 16px;
@@ -427,6 +472,10 @@ button:active {
   padding: 11px 17px;
   font-size: 16px;
   font-weight: 650;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
 }
 
 .outline {
@@ -437,13 +486,20 @@ button:active {
   padding: 10px 15px;
   font-size: 15px;
   font-weight: 650;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
 }
 
 .text-btn {
-  color: light-dark(#496548, #b7d2ae);
+  color: var(--accent);
   background: transparent;
   font-size: 15px;
   font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }
 
 .danger {
@@ -455,7 +511,8 @@ button:active {
 }
 
 .primary.danger-fill {
-  background: #b5452b;
+  background: var(--danger-bg);
+  color: var(--danger-ink);
 }
 
 .actions {
@@ -481,8 +538,8 @@ button:active {
 }
 
 .field:focus {
-  border-color: #496548;
-  box-shadow: 0 0 0 2px #49654822;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--focus-ring);
 }
 
 textarea.field {
@@ -543,14 +600,14 @@ textarea.field {
   flex-shrink: 0;
   padding: 11px 10px;
   background: transparent;
-  color: light-dark(#747a70, #a3aba0);
+  color: var(--ink-muted);
   font-size: 14px;
   border-bottom: 2px solid transparent;
 }
 
 .tab.active {
-  color: light-dark(#496548, #c3dfb8);
-  border-color: #496548;
+  color: var(--accent);
+  border-color: var(--accent);
   font-weight: 750;
 }
 
@@ -580,7 +637,7 @@ textarea.field {
 .stat .label {
   font-size: 12px;
   line-height: 1.35;
-  color: light-dark(#73796f, #9ca59a);
+  color: var(--ink-muted);
   margin-top: 5px;
 }
 
@@ -598,6 +655,15 @@ textarea.field {
   border: 1px solid var(--line);
   background: var(--surface);
   cursor: pointer;
+  transition: border-color .15s, filter .15s, transform .15s;
+}
+
+.meal-card:hover {
+  filter: brightness(.98);
+}
+
+.meal-card:active {
+  transform: scale(.99);
 }
 
 .meal-art {
@@ -606,24 +672,24 @@ textarea.field {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  background: linear-gradient(125deg, #d9e0c9, #b4c7a6);
-  color: #30402d;
+  background: linear-gradient(125deg, light-dark(#d9e0c9, #354534), light-dark(#b4c7a6, #283628));
+  color: light-dark(#30402d, #d8e6d1);
   position: relative;
 }
 
 .meal-art.pasta {
-  background: linear-gradient(125deg, #f2d8a9, #d6a36d);
-  color: #51391f;
+  background: linear-gradient(125deg, light-dark(#f2d8a9, #54422b), light-dark(#d6a36d, #3d2f1e));
+  color: light-dark(#51391f, #f0dab8);
 }
 
 .meal-art.soup {
-  background: linear-gradient(125deg, #d4e2d9, #91b8a3);
-  color: #29483a;
+  background: linear-gradient(125deg, light-dark(#d4e2d9, #2d443a), light-dark(#91b8a3, #21342c));
+  color: light-dark(#29483a, #cfe4d8);
 }
 
 .meal-art.taco {
-  background: linear-gradient(125deg, #f0d5ac, #d8a56b);
-  color: #533c22;
+  background: linear-gradient(125deg, light-dark(#f0d5ac, #573e29), light-dark(#d8a56b, #3f2c1c));
+  color: light-dark(#533c22, #f0d7b5);
 }
 
 .art-emoji {
@@ -634,7 +700,7 @@ textarea.field {
 .art-tag {
   font-size: 13px;
   font-weight: 750;
-  background: #ffffffb8;
+  background: light-dark(#ffffffc7, rgb(20 26 21 / .72));
   border-radius: 99px;
   padding: 7px 10px;
 }
@@ -651,7 +717,7 @@ textarea.field {
 .meal-content p {
   font-size: 14px;
   line-height: 1.5;
-  color: light-dark(#74796f, #a0a89e);
+  color: var(--ink-muted);
   margin: 0 0 15px;
 }
 
@@ -660,7 +726,7 @@ textarea.field {
   align-items: center;
   justify-content: space-between;
   font-size: 14px;
-  color: light-dark(#686f64, #a0a89d);
+  color: var(--ink-muted);
 }
 
 .mini-avatars {
@@ -676,6 +742,11 @@ textarea.field {
   display: grid;
   place-items: center;
   font-size: 14px;
+}
+
+.avatar .ico {
+  width: 14px;
+  height: 14px;
 }
 
 /* ---- Recipe rows ---- */
@@ -694,11 +765,20 @@ textarea.field {
   background: var(--surface-2);
   cursor: pointer;
   min-width: 0;
+  transition: border-color .15s, filter .15s, transform .15s;
+}
+
+.recipe-row:hover {
+  filter: brightness(.98);
+}
+
+.recipe-row:active {
+  transform: scale(.99);
 }
 
 .recipe-row > div:nth-child(2) {
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .recipe-icon {
@@ -706,10 +786,16 @@ textarea.field {
   height: 45px;
   border-radius: 14px;
   background: light-dark(#e5eadc, #354333);
+  color: var(--accent);
   display: grid;
   place-items: center;
   font-size: 23px;
   flex-shrink: 0;
+}
+
+.recipe-icon .ico {
+  width: 22px;
+  height: 22px;
 }
 
 .recipe-row h3 {
@@ -720,12 +806,12 @@ textarea.field {
 .recipe-row p {
   font-size: 14px;
   margin: 0;
-  color: light-dark(#74796f, #a0a89e);
+  color: var(--ink-muted);
 }
 
 .arrow {
   margin-left: auto;
-  color: light-dark(#777e72, #a3aca0);
+  color: var(--ink-muted);
   font-size: 21px;
 }
 
@@ -753,10 +839,15 @@ textarea.field {
 
 .checkrow.checked .checktext {
   text-decoration: line-through;
-  color: light-dark(#8b9186, #778073);
+  color: light-dark(#6d7369, #8d9789);
 }
 
 .recipe-link {
+  background: none;
+  padding: 0;
+  color: inherit;
+  display: inline;
+  text-align: left;
   text-decoration: underline;
   text-decoration-color: light-dark(#c3c9bc, #4c5649);
   text-underline-offset: 2px;
@@ -765,24 +856,30 @@ textarea.field {
 
 .qty {
   margin-left: auto;
-  color: light-dark(#777d73, #a3aba0);
+  color: var(--ink-muted);
   font-size: 13px;
   text-align: right;
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding-left: 8px;
 }
 
 /* ---- Cooking timeline ---- */
 
 .timeline {
   display: grid;
-  grid-template-columns: 48px minmax(0, 1fr);
-  gap: 0 9px;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0 12px;
 }
 
 .time {
   font-size: 14px;
   font-weight: 750;
-  color: light-dark(#496548, #b9d8ae);
+  color: var(--accent);
   padding: 14px 0;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
 }
 
 .timeitem {
@@ -805,15 +902,15 @@ textarea.field {
 
 .timeitem strong {
   font-size: 16px;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .timeitem p {
   font-size: 14px;
-  color: light-dark(#747a70, #a2aaa0);
+  color: var(--ink-muted);
   line-height: 1.5;
   margin: 5px 0 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 /* ---- Very narrow phones ---- */
@@ -841,9 +938,9 @@ textarea.field {
     font-size: 13px;
   }
 
-  .top-actions .primary {
+  .top-actions .top-import {
     font-size: 13px;
-    padding: 8px 10px;
+    padding: 7px 10px;
   }
 
   .brand {
@@ -924,6 +1021,47 @@ textarea.field {
     right: max(0px, calc((100vw - 1200px) / 2));
     bottom: 0;
   }
+
+  .meal-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .modal-bg:not(.full) .modal {
+    max-width: 560px;
+  }
+
+  .recipe-screen {
+    max-width: 760px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .modal-bg.full .modal-foot {
+    justify-content: center;
+  }
+
+  .modal-bg.full .modal-foot button {
+    max-width: 240px;
+  }
+
+  .cook-top,
+  .cook-progress,
+  .cook-tl-bar,
+  .cook-timers,
+  .cook-voice-status,
+  .cook-body,
+  .cook-foot {
+    width: 100%;
+    max-width: 760px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .cook-sheet {
+    max-width: 640px;
+    margin: 0 auto;
+  }
 }
 
 /* ---- Keepers (keepers.js) ---- */
@@ -935,12 +1073,17 @@ textarea.field {
 }
 
 .keep-btn {
-  margin: 0 0 14px;
+  margin: 0;
+  padding: 6px 12px;
+  font-size: 14px;
 }
 
 .keeper-tag {
-  margin: 0 0 12px;
-  font-size: 15px;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
   font-weight: 700;
   color: light-dark(#a0701f, #e7c27a);
 }
@@ -1045,7 +1188,7 @@ textarea.field {
   padding: 4px 8px;
   font-size: 14px;
   font-weight: 600;
-  color: light-dark(#73796f, #a0a99e);
+  color: var(--ink-muted);
 }
 
 .chat-to-pan {
@@ -1063,7 +1206,7 @@ textarea.field {
   align-items: center;
   gap: 8px;
   font-size: 15px;
-  color: light-dark(#6d7569, #a1aa9d);
+  color: var(--ink-muted);
   padding: 4px 2px;
 }
 
@@ -1202,7 +1345,7 @@ textarea.field {
 .share-qr-toggle summary {
   cursor: pointer;
   width: fit-content;
-  color: light-dark(#496548, #b7d2ae);
+  color: var(--accent);
   font-size: 15px;
   font-weight: 700;
 }
@@ -1237,10 +1380,24 @@ textarea.field {
   text-align: center;
 }
 
+.recipe-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.recipe-back {
+  padding: 4px 0;
+  font-size: 15px;
+}
+
 .recipe-screen h2 {
-  font-size: 28px;
+  font-size: 26px;
   line-height: 1.15;
-  margin-bottom: 14px;
+  margin: 0 0 6px;
 }
 
 .recipe-screen .panel {
@@ -1262,31 +1419,46 @@ textarea.field {
   color: inherit;
 }
 
-.recipe-screen ol {
-  font-size: 18px !important;
-  line-height: 1.55 !important;
+.recipe-steps {
+  padding-left: 20px;
+  margin: 10px 0 0;
+  line-height: 1.6;
+  font-size: 16px;
+}
+
+.recipe-steps li {
+  margin-bottom: 8px;
+}
+
+.recipe-screen .recipe-steps {
+  font-size: 18px;
+  line-height: 1.55;
 }
 
 .servings-bar {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 8px;
-  margin: 4px 0 14px;
-  border-radius: 20px;
+  padding: 6px;
+  margin: 10px 0 14px;
+  border-radius: 16px;
   background: var(--surface-2);
   border: 1px solid var(--line);
 }
 
 .servings-bar > div {
   flex: 1;
-  text-align: center;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
   line-height: 1.1;
 }
 
 .servings-bar b {
-  display: block;
-  font-size: 34px;
+  display: inline;
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
 }
 
 .servings-bar span {
@@ -1295,13 +1467,13 @@ textarea.field {
 }
 
 .servings-bar button {
-  width: 58px;
-  height: 58px;
-  border-radius: 16px;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
   background: var(--surface);
   border: 1px solid var(--line);
   color: inherit;
-  font-size: 30px;
+  font-size: 24px;
   font-weight: 700;
   line-height: 1;
 }
@@ -1316,6 +1488,14 @@ textarea.field {
   min-height: 60px;
   font-size: 20px;
   margin-bottom: 18px;
+}
+
+.modal-foot .cook-start {
+  width: auto;
+  min-height: 46px;
+  font-size: 16px;
+  margin: 0;
+  flex: 1.4;
 }
 
 /* ---- Cook mode ---- */
@@ -1398,7 +1578,7 @@ html.cooking body {
   justify-content: space-between;
   font-size: 18px;
   font-weight: 750;
-  color: light-dark(#496548, #c3dfb8);
+  color: var(--accent);
 }
 
 .cook-serves {
@@ -1527,7 +1707,7 @@ html.cooking body {
 
 .cook-ing.got span {
   text-decoration: line-through;
-  color: light-dark(#73796f, #a0a99e);
+  color: var(--ink-muted);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1587,12 +1767,29 @@ html.cooking body {
 
 .cook-timer-chip {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
+  justify-content: space-between;
+  gap: 8px 10px;
+  padding: 10px 12px;
   border-radius: 14px;
   background: light-dark(#efe6d4, #30392d);
   border: 1px solid var(--line);
+}
+
+.cook-timer-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 170px;
+  min-width: 0;
+}
+
+.cook-timer-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
 .cook-timer-chip.paused {
@@ -1627,9 +1824,10 @@ html.cooking body {
 }
 
 .cook-timer-btn {
-  min-height: 36px;
-  padding: 4px 10px;
-  font-size: 14px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 6px 12px;
+  font-size: 15px;
 }
 
 .cook-step-timers {

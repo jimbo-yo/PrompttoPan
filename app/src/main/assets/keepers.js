@@ -171,7 +171,7 @@ function carryKeeperLinks(oldRecipes, fresh) {
 function addToMealModal(id) {
   let k = keeperById(id);
   if (!k) return;
-  openModal(`<div class="eyebrow">ADD TO A MEAL</div><h2>Where should “${escapeHtml(k.recipe.title)}” go?</h2><p class="subhead">Its ingredients join the meal's shopping list and its steps join the timeline, timed to finish with everything else.</p><div class="recipe-list">${meals.map(m => `<div class="recipe-row" onclick="addKeeperToMeal(${k.id},${m.id})"><div class="recipe-icon">${escapeHtml(m.emoji)}</div><div><h3>${escapeHtml(m.name)}</h3><p>${m.recipes.length} recipes</p></div><span class="arrow">›</span></div>`).join('')}<div class="recipe-row" onclick="addKeeperToMeal(${k.id},null)"><div class="recipe-icon">＋</div><div><h3>New meal</h3><p>Start a meal with this recipe</p></div><span class="arrow">›</span></div></div><div class="modal-foot"><button class="outline" onclick="showKeeper(${k.id})">Back</button></div>`);
+  openModal(`<div class="eyebrow">ADD TO A MEAL</div><h2>Where should “${escapeHtml(k.recipe.title)}” go?</h2><p class="subhead">Its ingredients join the meal's shopping list and its steps join the timeline, timed to finish with everything else.</p><div class="recipe-list">${meals.map(m => `<div class="recipe-row" role="button" tabindex="0" onclick="addKeeperToMeal(${k.id},${m.id})"><div class="recipe-icon">${escapeHtml(m.emoji)}</div><div><h3>${escapeHtml(m.name)}</h3><p>${plural(m.recipes.length, 'recipe')}</p></div><span class="arrow">›</span></div>`).join('')}<div class="recipe-row" role="button" tabindex="0" onclick="addKeeperToMeal(${k.id},null)"><div class="recipe-icon">${icon('plus')}</div><div><h3>New meal</h3><p>Start a meal with this recipe</p></div><span class="arrow">›</span></div></div><div class="modal-foot"><button class="outline" onclick="showKeeper(${k.id})">Back</button></div>`);
 }
 
 function addKeeperToMeal(id, mealId) {
@@ -231,10 +231,10 @@ function courseGroup(course) {
 
 function keepersPage() {
   let head = `<div class="eyebrow">YOUR RECIPE BOX</div><h1 class="headline">Keepers</h1><p class="subhead">Recipes worth making again. Bring one into any meal.</p>${mealsTabs()}`;
-  if (!keepers.length) return `${head}<div class="panel empty"><div style="font-size:34px;margin-bottom:12px">☆</div><strong>No keepers yet</strong><p class="small">Open a recipe in one of your meals and tap ☆ Keep to save it here.</p></div>`;
+  if (!keepers.length) return `${head}<div class="panel empty"><div style="font-size:34px;margin-bottom:12px">${icon('star')}</div><strong>No keepers yet</strong><p class="small">Open a recipe in one of your meals and tap Keep this recipe to save it here.</p></div>`;
   let sorted = keepers.slice().sort((a, b) => a.recipe.title.localeCompare(b.recipe.title)),
     groups = [...new Set(sorted.map(k => courseGroup(k.recipe.course)))].sort((a, b) => (a === 'Other') - (b === 'Other') || a.localeCompare(b));
-  return `${head}<input class="field" id="keeper-search" type="search" placeholder="Search by name or ingredient" value="${escapeHtml(keeperQuery)}" oninput="keeperQuery=this.value;filterKeepers()" style="margin-bottom:6px">${groups.map(g => `<div class="keeper-group"><div class="section-head"><h2>${escapeHtml(g)}</h2></div><div class="recipe-list">${sorted.filter(k => courseGroup(k.recipe.course) === g).map(k => `<div class="recipe-row keeper-row" data-search="${escapeHtml(keeperSearchText(k))}" onclick="showKeeper(${k.id})"><div class="recipe-icon">${escapeHtml(k.recipe.icon)}</div><div><h3>${escapeHtml(k.recipe.title)}</h3><p>${escapeHtml([k.recipe.time, k.lastMade && `last added ${new Date(k.lastMade).toLocaleDateString()}`].filter(Boolean).join(' · '))}</p></div><span class="arrow">›</span></div>`).join('')}</div></div>`).join('')}<p class="muted small" id="keeper-none" hidden>No keepers match.</p>`;
+  return `${head}<input class="field" id="keeper-search" type="search" placeholder="Search by name or ingredient" value="${escapeHtml(keeperQuery)}" oninput="keeperQuery=this.value;filterKeepers()" style="margin-bottom:6px">${groups.map(g => `<div class="keeper-group"><div class="section-head"><h2>${escapeHtml(g)}</h2></div><div class="recipe-list">${sorted.filter(k => courseGroup(k.recipe.course) === g).map(k => `<div class="recipe-row keeper-row" role="button" tabindex="0" data-search="${escapeHtml(keeperSearchText(k))}" onclick="showKeeper(${k.id})"><div class="recipe-icon">${escapeHtml(k.recipe.icon)}</div><div><h3>${escapeHtml(k.recipe.title)}</h3><p>${escapeHtml([k.recipe.time, k.lastMade && `last added ${new Date(k.lastMade).toLocaleDateString()}`].filter(Boolean).join(' · '))}</p></div><span class="arrow">›</span></div>`).join('')}</div></div>`).join('')}<p class="muted small" id="keeper-none" hidden>No keepers match.</p>`;
 }
 
 function keeperSearchText(k) {
@@ -265,8 +265,11 @@ function showKeeper(id) {
   syncAwake();
   let r = k.recipe,
     factor = servingsFactor(keeperMeal(k), r),
-    note = [`Kept ${new Date(k.savedAt).toLocaleDateString()}`, k.lastMade && `last added to a meal ${new Date(k.lastMade).toLocaleDateString()}`].filter(Boolean).join(' · ');
-  openModal(`<div class="recipe-screen"><div class="eyebrow">KEEPER</div><h2>${escapeHtml(r.icon)} ${escapeHtml(r.title)}</h2>${keeperServingsBar(k)}${r.instructions.length ? `<button class="primary cook-start" onclick="openCookKeeper(${k.id})">Start cooking</button>` : ''}${recipeBody(r, factor)}<p class="muted small">${escapeHtml(note)}</p><button class="text-btn danger" style="margin-top:6px" onclick="confirmDeleteKeeper(${k.id})">Delete this keeper</button></div><div class="modal-foot"><button class="outline" onclick="closeModal()">Done</button><button class="primary" onclick="addToMealModal(${k.id})">＋ Add to a meal</button></div>`, false, true);
+    note = [`Kept ${new Date(k.savedAt).toLocaleDateString()}`, k.lastMade && `last added to a meal ${new Date(k.lastMade).toLocaleDateString()}`].filter(Boolean).join(' · '),
+    foot = r.instructions.length
+      ? `<button class="secondary" onclick="addToMealModal(${k.id})">${icon('plus')}Add to a meal</button><button class="primary cook-start" onclick="openCookKeeper(${k.id})">Start cooking</button>`
+      : `<button class="outline" onclick="closeModal()">Done</button><button class="primary" onclick="addToMealModal(${k.id})">${icon('plus')}Add to a meal</button>`;
+  openModal(`<div class="recipe-screen"><div class="recipe-topbar"><button class="text-btn recipe-back" onclick="closeModal()">← Keepers</button><span class="keeper-tag">${icon('starFill')}Keeper</span></div><h2>${escapeHtml(r.icon)} ${escapeHtml(r.title)}</h2>${recipeBody(r, factor, keeperServingsBar(k))}<p class="muted small">${escapeHtml(note)}</p><button class="text-btn danger" style="margin-top:6px" onclick="confirmDeleteKeeper(${k.id})">Delete this keeper</button></div><div class="modal-foot">${foot}</div>`, false, true);
 }
 
 function confirmDeleteKeeper(id) {

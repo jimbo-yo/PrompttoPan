@@ -19,7 +19,7 @@
     <header class="topbar">
       <div class="brand"><svg class="brand-icon" viewBox="20 20 68 68" aria-hidden="true"><g transform="translate(54 54) scale(0.8) translate(-54 -54)"><g transform="translate(51 69.5) scale(1.2) translate(-54 -66.5)"><path fill="#F6EFE1" d="M32.5 54 H75.5 A2.5 2.5 0 0 1 78 56.5 V56.5 A2.5 2.5 0 0 1 75.5 59 H32.5 A2.5 2.5 0 0 1 30 56.5 V56.5 A2.5 2.5 0 0 1 32.5 54 Z M33 58 H75 V68 Q75 79 64 79 H44 Q33 79 33 68 Z M28.0 60 H31.0 A2.5 2.5 0 0 1 33.5 62.5 V62.5 A2.5 2.5 0 0 1 31.0 65 H28.0 A2.5 2.5 0 0 1 25.5 62.5 V62.5 A2.5 2.5 0 0 1 28.0 60 Z M77.0 60 H80.0 A2.5 2.5 0 0 1 82.5 62.5 V62.5 A2.5 2.5 0 0 1 80.0 65 H77.0 A2.5 2.5 0 0 1 74.5 62.5 V62.5 A2.5 2.5 0 0 1 77.0 60 Z"/></g><path d="M46 53.5 C41 49.83 51 47.20 46 43.00" fill="none" stroke="#F6EFE1" stroke-width="3.4" stroke-linecap="round"/><path d="M55 52.5 C60 49.52 50 47.40 55 44.00" fill="none" stroke="#F6EFE1" stroke-width="3.4" stroke-linecap="round"/><path fill="#D2704A" d="M64 22 H74 Q81 22 81 29 V34 Q81 41 74 41 H67 L58 48 L61 40.6 Q57 39 57 34 V29 Q57 22 64 22 Z"/><path fill="#F6EFE1" d="M69 25.2 C69.756 29.61 70.89 30.744 75.3 31.5 C70.89 32.256 69.756 33.39 69 37.8 C68.244 33.39 67.11 32.256 62.7 31.5 C67.11 30.744 68.244 29.61 69 25.2 Z"/></g></svg><span><span class="brand-prompt">Prompt</span> to Pan</span></div>
       <div class="top-actions">
-        <button class="primary" onclick="openImport()">＋ Import recipes</button>
+        <button class="outline top-import" onclick="openImport()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Import</button>
       </div>
     </header>
 
@@ -27,12 +27,12 @@
     <main class="main" id="main"></main>
 
     <nav class="mobile-nav">
-      <button data-page="home" class="active" onclick="go('home')"><span>⌂</span>Home</button>
-      <button data-page="chat" onclick="go('chat')"><span>✦</span>Chat</button>
-      <button data-page="meals" onclick="go('meals')"><span>▦</span>Meals</button>
-      <button data-page="shopping" onclick="go('shopping')"><span>☷</span>List</button>
-      <button data-page="timeline" onclick="go('timeline')"><span>◷</span>Timeline</button>
-      <button data-page="settings" onclick="go('settings')"><span>⚙</span>Settings</button>
+      <button data-page="home" class="active" onclick="go('home')"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg></span>Home</button>
+      <button data-page="chat" onclick="go('chat')"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2Z"/></svg></span>Chat</button>
+      <button data-page="meals" onclick="go('meals')"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg></span>Meals</button>
+      <button data-page="shopping" onclick="go('shopping')"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></span>List</button>
+      <button data-page="timeline" onclick="go('timeline')"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span>Timeline</button>
+      <button data-page="settings" onclick="go('settings')"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.2" fill="var(--surface)"/><circle cx="15" cy="17" r="2.2" fill="var(--surface)"/></svg></span>Settings</button>
     </nav>
 
     <!-- Cook mode (cook.js): one step at a time, over everything else. -->

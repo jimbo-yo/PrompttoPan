@@ -287,7 +287,7 @@ function aiAccountsPanel() {
     if (!hasKey(ai)) return `<div class="spread" style="flex-wrap:nowrap"><div><strong>${name}</strong><div class="muted small" style="margin-top:4px">Not connected</div></div><button class="secondary" onclick="keyModal('${ai}')">Add key</button></div>`;
     return `<div class="spread" style="flex-wrap:nowrap"><div><strong>${name}</strong><div class="muted small" style="margin-top:4px">Connected with your ${AI_APIS[ai].provider} key</div></div><button class="outline danger" onclick="confirmRemoveKey('${ai}')">Remove</button></div><select class="field" style="margin-top:10px" aria-label="${name} model" onchange="setAiModel('${ai}', this.value)">${models.map(m => `<option value="${escapeHtml(m)}" ${m === aiModel(ai) ? 'selected' : ''}>${escapeHtml(m)}</option>`).join('')}</select>`;
   }).join('<div class="divider"></div>');
-  return `<div class="panel"><div class="row"><div class="recipe-icon">⚿</div><div style="flex:1"><strong>AI accounts</strong><div class="muted small" style="margin-top:4px">Chat with your AI inside Prompt to Pan using your own API key. You pay the provider for what you use; app subscriptions like ChatGPT Plus or Claude Pro don't include it.</div></div></div><div class="divider"></div>${rows}</div>`;
+  return `<div class="panel"><div class="row"><div class="recipe-icon">${icon('key')}</div><div style="flex:1"><strong>AI accounts</strong><div class="muted small" style="margin-top:4px">Chat with your AI inside Prompt to Pan using your own API key. You pay the provider for what you use; app subscriptions like ChatGPT Plus or Claude Pro don't include it.</div></div></div><div class="divider"></div>${rows}</div>`;
 }
 
 // ---- The conversation ----
@@ -622,7 +622,7 @@ const MIC_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" 
 function composerHtml(name) {
   let placeholder = voiceState === 'listening' ? 'Listening…' : voiceState === 'speaking' ? 'Reading it out… tap the mic to cut in' : `Message ${name}`,
     mic = hasVoice() && !chatTurn ? `<button class="outline send mic${voiceState === 'listening' ? ' listening' : ''}" aria-label="${voiceState === 'listening' ? 'Done talking' : 'Talk'}" onclick="tapMic()">${MIC_ICON}</button>` : '',
-    action = chatTurn || voiceOn ? `<button class="primary send" aria-label="Stop" onclick="stopTalking()">■</button>` : `<button class="primary send" aria-label="Send" onclick="sendFromComposer()">➤</button>`;
+    action = chatTurn || voiceOn ? `<button class="primary send" aria-label="Stop" onclick="stopTalking()">${icon('stop')}</button>` : `<button class="primary send" aria-label="Send" onclick="sendFromComposer()">${icon('send')}</button>`;
   return `<div class="composer"><textarea id="chat-input" class="field" rows="1" placeholder="${escapeHtml(placeholder)}" oninput="chatDraft=this.value;sizeComposer(this)">${escapeHtml(chatDraft)}</textarea>${mic}${action}</div>`;
 }
 
@@ -681,12 +681,12 @@ function reportReply(i) {
 }
 
 function chatItemHtml(item, i) {
-  if (item.role === 'user') return `<div class="bubble user">${item.about ? `<div class="bubble-about">✧ ${escapeHtml(item.about)}</div>` : ''}${escapeHtml(item.text)}</div>`;
+  if (item.role === 'user') return `<div class="bubble user">${item.about ? `<div class="bubble-about">${icon('sparkle')} ${escapeHtml(item.about)}</div>` : ''}${escapeHtml(item.text)}</div>`;
   if (item.role === 'assistant') return `<div class="bubble ai">${chatHtml(item.text)}</div><button class="text-btn chat-report" onclick="reportReply(${i})">Report</button>`;
   let m = meals.find(x => x.id === item.id);
   let changed = keeperChanges(m).length,
-    keeperNote = changed ? `<div class="divider"></div><div class="spread" style="flex-wrap:nowrap"><span class="muted small">★ ${changed === 1 ? 'A keeper' : `${changed} keepers`} changed in this version</span><button class="outline" onclick="offerKeeperUpdates(${m.id})">Review</button></div>` : '';
-  return `<div class="panel meal-saved"><div class="row"><div class="recipe-icon">✓</div><div style="flex:1;min-width:0"><strong>${item.updated ? 'Updated' : 'Added to your meals'}</strong><div class="muted small" style="margin-top:4px">${escapeHtml(m ? m.name : item.name)}${m ? ` · ${m.recipes.length} recipes` : ' (since deleted)'}</div></div>${m ? `<button class="secondary" onclick="openMeal(${m.id})">Open</button>` : ''}</div>${keeperNote}</div>`;
+    keeperNote = changed ? `<div class="divider"></div><div class="spread" style="flex-wrap:nowrap"><span class="muted small">${icon('starFill')} ${changed === 1 ? 'A keeper' : `${changed} keepers`} changed in this version</span><button class="outline" onclick="offerKeeperUpdates(${m.id})">Review</button></div>` : '';
+  return `<div class="panel meal-saved"><div class="row"><div class="recipe-icon">${icon('check')}</div><div style="flex:1;min-width:0"><strong>${item.updated ? 'Updated' : 'Added to your meals'}</strong><div class="muted small" style="margin-top:4px">${escapeHtml(m ? m.name : item.name)}${m ? ` · ${plural(m.recipes.length, 'recipe')}` : ' (since deleted)'}</div></div>${m ? `<button class="secondary" onclick="openMeal(${m.id})">Open</button>` : ''}</div>${keeperNote}</div>`;
 }
 
 function liveReplyHtml() {
@@ -711,12 +711,18 @@ function scrollChatToEnd() {
 function chatPage() {
   let ai = chat ? chat.ai : myAi, name = AI_GUIDES[ai].name;
   if (!hasApi()) return `<div class="eyebrow">CHAT</div><h1 class="headline">Chat with your AI</h1><div class="panel"><strong>Continue in ${name}</strong><p class="muted small" style="line-height:1.5;margin:6px 0 12px">This web version opens ${name} in a separate tab. Bring a meal back with Import recipes. In-app API-key chat is available in the Android app.</p><div class="actions"><button class="primary" onclick="openAi('${ai}')">Open ${name} ↗</button><button class="secondary" onclick="go('ai')">Plan with AI</button></div></div>`;
-  let head = `<div class="spread" style="align-items:flex-start;flex-wrap:nowrap"><div><div class="eyebrow">CHAT WITH ${name.toUpperCase()}</div><h1 class="headline">Plan it here</h1></div>${chat && chat.items.length ? `<button class="outline" onclick="confirmCloseChat()">✕ Close</button>` : ''}</div>`;
+  let head = `<div class="spread" style="align-items:flex-start;flex-wrap:nowrap"><div><div class="eyebrow">CHAT WITH ${name.toUpperCase()}</div><h1 class="headline">Plan it here</h1></div>${chat && chat.items.length ? `<button class="outline" onclick="confirmCloseChat()">${icon('close')}Close</button>` : ''}</div>`;
   if (!hasKey(ai)) return `${head}<div class="panel"><strong>Connect ${name} to chat here</strong><p class="muted small" style="line-height:1.5;margin:6px 0 12px">With your own ${AI_APIS[ai].provider} API key, ${name} plans meals right in Prompt to Pan and they land in your meals, no copying. Or keep using the ${name} app: see Plan with AI.</p><div class="actions"><button class="primary" onclick="keyModal('${ai}')">Add API key</button><button class="secondary" onclick="go('ai')">Plan with AI</button></div></div>`;
   let items = chat ? chat.items : [],
     intro = items.length || chatTurn ? '' : `<p class="subhead">Brainstorm a meal with ${name}. When it's right, say “save it” and it goes straight into your meals.</p><div class="actions" style="margin-bottom:18px">${CHAT_STARTERS.map(s => `<button class="outline chip" onclick="chatDraft=this.textContent;sendFromComposer()">${escapeHtml(s)}</button>`).join('')}</div>`,
     last = items[items.length - 1],
-    toPan = last && last.role === 'assistant' && !chatTurn && !chatError ? `<button class="secondary chat-to-pan" onclick="sendToPan()">Send to pan →</button>` : '',
+    savedThisTurn = (() => {
+      for (let k = items.length - 1; k >= 0 && items[k].role !== 'user'; k--) {
+        if (items[k].role === 'meal') return true;
+      }
+      return false;
+    })(),
+    toPan = last && last.role === 'assistant' && !savedThisTurn && !chatTurn && !chatError ? `<button class="secondary chat-to-pan" onclick="sendToPan()">Send to pan →</button>` : '',
     error = chatError ? `<div class="chat-error"><div>${escapeHtml(chatError.text)}</div><button class="text-btn" onclick="retryChat()">Try again</button></div>` : '';
   return `${head}${intro}<div class="chat-log">${items.map(chatItemHtml).join('')}<div id="chat-live">${liveReplyHtml()}</div>${error}${toPan}</div>
 ${composerHtml(name)}`;

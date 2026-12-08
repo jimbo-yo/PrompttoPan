@@ -70,6 +70,37 @@ function escapeHtml(s) {
   } [c]))
 }
 
+const ICONS = {
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  sparkle: '<path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2Z"/>',
+  list: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+  share: '<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.3 10.9l7.4-4.8M8.3 13.1l7.4 4.8"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+  copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  download: '<path d="M12 4v11M7 10l5 5 5-5M4 19h16"/>',
+  upload: '<path d="M12 15V4M7 9l5-5 5 5M4 19h16"/>',
+  alarm: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M5 3L2 6M22 6l-3-3"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  contrast: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor" stroke="none"/>',
+  key: '<circle cx="7.5" cy="15.5" r="4.5"/><path d="M11 12l9-9M17 6l2.5 2.5M14.5 8.5l2 2"/>',
+  backup: '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
+  star: '<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.2l-5.6 3 1.1-6.2L3 9.6l6.2-.9Z"/>',
+  starFill: '<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.2l-5.6 3 1.1-6.2L3 9.6l6.2-.9Z" fill="currentColor"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  volume: '<path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/>',
+  timer: '<circle cx="12" cy="13" r="8"/><path d="M12 13l3-3M9 2h6M12 2v3"/>',
+  send: '<path d="M22 2L11 13M22 2l-7 20-4-9-9-4Z"/>',
+  stop: '<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  utensils: '<path d="M4 3v7a3 3 0 0 0 6 0V3M7 3v18M18 3v18M15 3c0 4 0 7 3 8"/>'
+};
+
+function icon(name, cls = '') {
+  let body = ICONS[name];
+  return body ? `<svg class="ico${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true">${body}</svg>` : '';
+}
+
 const COURSE_ICONS = {
   starter: '🥗',
   appetizer: '🥗',
@@ -95,6 +126,10 @@ function fmtMinutes(n) {
   let h = Math.floor(n / 60),
     m = Math.round(n % 60);
   return h ? `${h} hr${m?` ${m} min`:''}` : `${m} min`
+}
+
+function plural(n, sg, pl = sg + 's') {
+  return `${n} ${n === 1 ? sg : pl}`;
 }
 
 const FRACTIONS = {
@@ -677,8 +712,8 @@ window.receiveBackupFile = function(text) {
     pendingRestore = o;
     let when = Date.parse(o.exported_at);
     // Backups from before keepers existed have none; restoring one leaves the keepers alone.
-    let kept = Array.isArray(o.keepers) ? ` and ${o.keepers.length} keeper(s)` : '';
-    openModal(`<h2>Restore this backup?</h2><p class="subhead">Your current ${meals.length} meal collection(s)${kept ? ` and ${keepers.length} keeper(s)` : ''} and shopping checklist will be replaced with the ${o.meals.length} meal collection(s)${kept} in this backup${when?' from '+escapeHtml(new Date(when).toLocaleString()):''}.</p>${hasApi() ? `<p class="muted small" style="line-height:1.5">Backups don't include AI API keys.${hasAnyKey() ? ' The keys already on this phone stay.' : ' Add yours again afterwards in Settings → AI accounts.'}</p>` : ''}<div class="modal-foot"><button class="outline" onclick="pendingRestore=null;closeModal()">Cancel</button><button class="primary" onclick="confirmRestore()">Replace my data</button></div>`)
+    let kept = Array.isArray(o.keepers) ? ` and ${plural(o.keepers.length, 'keeper')}` : '';
+    openModal(`<h2>Restore this backup?</h2><p class="subhead">Your current ${plural(meals.length, 'meal collection')}${kept ? ` and ${plural(keepers.length, 'keeper')}` : ''} and shopping checklist will be replaced with the ${plural(o.meals.length, 'meal collection')}${kept} in this backup${when?' from '+escapeHtml(new Date(when).toLocaleString()):''}.</p>${hasApi() ? `<p class="muted small" style="line-height:1.5">Backups don't include AI API keys.${hasAnyKey() ? ' The keys already on this phone stay.' : ' Add yours again afterwards in Settings → AI accounts.'}</p>` : ''}<div class="modal-foot"><button class="outline" onclick="pendingRestore=null;closeModal()">Cancel</button><button class="primary" onclick="confirmRestore()">Replace my data</button></div>`)
   } else if (!offerImport(text, 'FROM A FILE')) {
     notify('That file isn\'t a Prompt to Pan backup or recipe export.')
   }
@@ -701,7 +736,7 @@ function confirmRestore() {
   navStack = [];
   page = 'home';
   render();
-  notify(`Backup restored: ${meals.length} meal collection(s)`);
+  notify(`Backup restored: ${plural(meals.length, 'meal collection')}`);
   // Most often a reinstall or a new phone, where the keys are gone.
   if (hasApi() && !hasAnyKey()) openModal(`<div class="eyebrow">AI ACCOUNTS</div><h2>Add your API key again</h2><p class="subhead">Backups don't include AI API keys, so in-app chat needs your ${AI_GUIDES[myAi].name} key again.</p><div class="modal-foot"><button class="outline" onclick="closeModal()">Later</button><button class="primary" onclick="keyModal(myAi)">Add key</button></div>`)
 }
@@ -813,16 +848,6 @@ function render() {
   main.innerHTML = (PAGES[page] || home)();
   // The Keepers search box keeps its text across screens; apply it to the fresh list.
   if (document.getElementById('keeper-search')) filterKeepers();
-  if (page === 'meal') {
-    let actions = main.querySelector('.spread .actions');
-    if (actions) {
-      let button = document.createElement('button');
-      button.className = 'outline';
-      button.textContent = '✉ Email';
-      button.onclick = emailMeal;
-      actions.insertBefore(button, actions.children[2] || null);
-    }
-  }
   saveState();
   syncVoice();
   syncAwake();
@@ -905,22 +930,27 @@ function home() {
   let m = currentMeal(),
     list = m ? m.shopping : [],
     left = list.filter(x => !x.checked).length;
-  return `<div class="eyebrow">YOUR RECIPE WORKSPACE</div><div class="spread" style="align-items:flex-start"><div><h1 class="headline">What are we cooking?</h1><p class="subhead">Your AI-created recipes, meal plans, and shopping lists — all together.</p></div><button class="primary" onclick="planWithAi()">✧ Plan with AI</button></div><div class="stats"><div class="stat"><div class="number">${meals.length}</div><div class="label">Meal collections</div></div><div class="stat"><div class="number">${meals.reduce((a,x)=>a+x.recipes.length,0)}</div><div class="label">Recipes organized</div></div><div class="stat"><div class="number">${left}</div><div class="label">Items to shop for</div></div></div><div class="section-head"><h2>Recent meal collections</h2><button class="text-btn" onclick="go('meals')">View all →</button></div><div class="meal-grid">${meals.slice(0,4).map(mealCard).join('')}</div>${m?`<div class="section-head"><h2>Pick up where you left off</h2><button class="text-btn" onclick="go('timeline')">Open timeline →</button></div><div class="panel"><div class="row"><div class="recipe-icon">◷</div><div style="flex:1"><strong style="font-size:16px">${escapeHtml(m.name)}</strong><div class="muted small" style="margin-top:5px">${escapeHtml(m.timeline.length?`Start with: ${m.timeline[0].task} · ${fmtMinutes(timelineSpan(m.timeline))} total`:`${m.recipes.length} recipes · ${m.time}`)}</div></div><button class="secondary" onclick="openMeal(${m.id})">Open meal</button></div></div><div class="panel"><div class="spread"><div class="row"><div class="recipe-icon">☷</div><div><strong style="font-size:16px">Shopping list</strong><div class="muted small" style="margin-top:5px">${list.length?`${list.length-left} of ${list.length} items checked`:'No shopping list for this meal yet'}</div></div></div><button class="outline" onclick="go('shopping')">View list</button></div><div style="height:7px;background:var(--track);border-radius:9px;margin-top:16px;overflow:hidden"><div style="width:${list.length?(list.length-left)/list.length*100:0}%;height:100%;background:#66845b;border-radius:9px"></div></div></div>`:''}`
+  return `<div class="eyebrow">YOUR RECIPE WORKSPACE</div><div class="spread" style="align-items:flex-start"><div><h1 class="headline">What are we cooking?</h1><p class="subhead">Your AI-created recipes, meal plans, and shopping lists — all together.</p></div><button class="primary" onclick="planWithAi()">${icon('sparkle')}Plan with AI</button></div><div class="stats"><div class="stat"><div class="number">${meals.length}</div><div class="label">Meal collections</div></div><div class="stat"><div class="number">${meals.reduce((a,x)=>a+x.recipes.length,0)}</div><div class="label">Recipes organized</div></div><div class="stat"><div class="number">${left}</div><div class="label">Items to shop for</div></div></div><div class="section-head"><h2>Recent meal collections</h2><button class="text-btn" onclick="go('meals')">View all →</button></div><div class="meal-grid">${meals.slice(0,4).map(mealCard).join('')}</div>${m?`<div class="section-head"><h2>Pick up where you left off</h2><button class="text-btn" onclick="go('timeline')">Open timeline →</button></div><div class="panel"><div class="row"><div class="recipe-icon">${icon('clock')}</div><div style="flex:1"><strong style="font-size:16px">${escapeHtml(m.name)}</strong><div class="muted small" style="margin-top:5px">${escapeHtml(m.timeline.length?`Start with: ${m.timeline[0].task} · ${fmtMinutes(timelineSpan(m.timeline))} total`:`${plural(m.recipes.length, 'recipe')} · ${m.time}`)}</div></div><button class="secondary" onclick="openMeal(${m.id})">Open meal</button></div></div><div class="panel"><div class="spread"><div class="row"><div class="recipe-icon">${icon('list')}</div><div><strong style="font-size:16px">Shopping list</strong><div class="muted small" style="margin-top:5px">${list.length?`${list.length-left} of ${plural(list.length, 'item')} checked`:'No shopping list for this meal yet'}</div></div></div><button class="outline" onclick="go('shopping')">View list</button></div><div style="height:7px;background:var(--track);border-radius:9px;margin-top:16px;overflow:hidden"><div style="width:${list.length?(list.length-left)/list.length*100:0}%;height:100%;background:#66845b;border-radius:9px"></div></div></div>`:''}`
 }
 
 function mealCard(m) {
-  return `<article class="meal-card" onclick="openMeal(${m.id})"><div class="meal-art ${escapeHtml(m.art)}"><span class="art-tag">${escapeHtml(m.tag)}</span><span class="art-emoji">${escapeHtml(m.emoji)}</span></div><div class="meal-content"><h3>${escapeHtml(m.name)}</h3><p>${escapeHtml(m.desc)}</p><div class="meta"><span>◷ ${escapeHtml(m.time)} &nbsp;·&nbsp; ${m.recipes.length} recipes</span><span class="mini-avatars"><span class="avatar">🍽</span><span class="avatar">☷</span><span class="avatar">◷</span></span></div></div></article>`
+  let chips = [
+    m.recipes.length ? `<span class="avatar" title="Recipes">${icon('utensils')}</span>` : '',
+    m.shopping.length ? `<span class="avatar" title="Shopping list">${icon('list')}</span>` : '',
+    m.timeline.length ? `<span class="avatar" title="Cooking timeline">${icon('clock')}</span>` : ''
+  ].filter(Boolean).join('');
+  return `<article class="meal-card" role="button" tabindex="0" onclick="openMeal(${m.id})"><div class="meal-art ${escapeHtml(m.art)}"><span class="art-tag">${escapeHtml(m.tag)}</span><span class="art-emoji">${escapeHtml(m.emoji)}</span></div><div class="meal-content"><h3>${escapeHtml(m.name)}</h3><p>${escapeHtml(m.desc)}</p><div class="meta"><span>${icon('clock')} ${escapeHtml(m.time)} &nbsp;·&nbsp; ${plural(m.recipes.length, 'recipe')}</span>${chips ? `<span class="mini-avatars">${chips}</span>` : ''}</div></div></article>`
 }
 
 function mealsPage() {
   if (mealsTab === 'keepers') return keepersPage();
-  return `<div class="eyebrow">YOUR COLLECTIONS</div><div class="spread" style="align-items:flex-start"><div><h1 class="headline">Meal collections</h1><p class="subhead">Keep every course, recipe, shopping item, and cooking step together.</p></div><button class="primary" onclick="newMeal()">＋ New meal</button></div>${mealsTabs()}${meals.length ? `<div class="meal-grid">${meals.map(mealCard).join('')}</div>` : emptyPanel('🍲', 'No meals yet', 'Plan one with ChatGPT or Claude and send it here, or start one with New meal.')}`
+  return `<div class="eyebrow">YOUR COLLECTIONS</div><div class="spread" style="align-items:flex-start"><div><h1 class="headline">Meal collections</h1><p class="subhead">Keep every course, recipe, shopping item, and cooking step together.</p></div><button class="primary" onclick="newMeal()">${icon('plus')}New meal</button></div>${mealsTabs()}${meals.length ? `<div class="meal-grid">${meals.map(mealCard).join('')}</div>` : emptyPanel('🍲', 'No meals yet', 'Plan one with ChatGPT or Claude and send it here, or start one with New meal.')}`
 }
 
 function mealPage() {
   let m = currentMeal();
   if (!m) return mealsPage();
-  return `<button class="text-btn" onclick="go('meals')">← All meal collections</button><div style="height:15px"></div><div class="eyebrow">MEAL COLLECTION</div><div class="spread" style="align-items:flex-start"><div><h1 class="headline">${escapeHtml(m.name)}</h1><p class="subhead">${escapeHtml(m.desc)}</p><div class="row muted small">◷ ${escapeHtml(m.time)} &nbsp;·&nbsp; ${m.recipes.length} recipes &nbsp;·&nbsp; Serves ${escapeHtml(m.servings)}</div></div><div class="actions"><button class="secondary" onclick="reviseMeal()">✧ Revise with AI</button><button class="outline" onclick="shareMeal()">☍ Share</button><button class="outline" onclick="openImport()">＋ Import</button></div></div><div class="tabs"><button class="tab ${mealTab==='recipes'?'active':''}" onclick="mealTab='recipes';render()">Recipes (${m.recipes.length})</button><button class="tab ${mealTab==='shopping'?'active':''}" onclick="mealTab='shopping';render()">Shopping list</button><button class="tab ${mealTab==='timeline'?'active':''}" onclick="mealTab='timeline';render()">Cooking timeline</button></div>${mealTab==='recipes'?`<div class="section-head" style="margin-top:12px"><h2>Courses & recipes</h2><button class="text-btn" onclick="go('ai')">✧ Plan with AI</button></div><div class="recipe-list">${m.recipes.length?m.recipes.map((r,i)=>`<div class="recipe-row" onclick="showRecipe(${i})"><div class="recipe-icon">${escapeHtml(r.icon)}</div><div><h3>${escapeHtml(r.title)}${keeperById(r.keeper)?' <span class="keeper-star" title="Keeper">★</span>':''}</h3><p>${escapeHtml([r.course,r.time].filter(Boolean).join(' · '))}</p></div><span class="arrow">›</span></div>`).join(''):`<div class="panel empty"><div style="font-size:34px;margin-bottom:12px">🥘</div><strong>No recipes yet</strong><p class="small">Import a recipe bundle from your AI, and all the courses will appear here.</p><button class="primary" onclick="openImport()">Import recipes</button></div>`}</div>`:mealTab==='shopping'?shoppingPage(true):timelinePage(true)}<div class="actions" style="margin-top:20px"><button class="secondary" onclick="go('shopping')">☷ Open full shopping list</button><button class="secondary" onclick="go('timeline')">◷ Plan cooking order</button></div><div class="divider" style="margin-top:28px"></div><button class="outline danger" onclick="confirmDeleteMeal()">Delete meal</button>`
+  return `<button class="text-btn" onclick="go('meals')">← All meal collections</button><div style="height:15px"></div><div class="eyebrow">MEAL COLLECTION</div><div class="spread" style="align-items:flex-start"><div><h1 class="headline">${escapeHtml(m.name)}</h1><p class="subhead">${escapeHtml(m.desc)}</p><div class="row muted small">${icon('clock')} ${escapeHtml(m.time)} &nbsp;·&nbsp; ${plural(m.recipes.length, 'recipe')} &nbsp;·&nbsp; Serves ${escapeHtml(m.servings)}</div></div><div class="actions"><button class="secondary" onclick="reviseMeal()">${icon('sparkle')}Revise with AI</button><button class="outline" onclick="shareMeal()">${icon('share')}Share</button><button class="outline" onclick="emailMeal()">${icon('mail')}Email</button></div></div><div class="tabs"><button class="tab ${mealTab==='recipes'?'active':''}" onclick="mealTab='recipes';render()">Recipes (${m.recipes.length})</button><button class="tab ${mealTab==='shopping'?'active':''}" onclick="mealTab='shopping';render()">Shopping list</button><button class="tab ${mealTab==='timeline'?'active':''}" onclick="mealTab='timeline';render()">Cooking timeline</button></div>${mealTab==='recipes'?`<div class="section-head" style="margin-top:12px"><h2>Courses & recipes</h2></div><div class="recipe-list">${m.recipes.length?m.recipes.map((r,i)=>`<div class="recipe-row" role="button" tabindex="0" onclick="showRecipe(${i})"><div class="recipe-icon">${escapeHtml(r.icon)}</div><div><h3>${escapeHtml(r.title)}${keeperById(r.keeper)?` <span class="keeper-star" title="Keeper">${icon('starFill')}</span>`:''}</h3><p>${escapeHtml([r.course,r.time].filter(Boolean).join(' · '))}</p></div><span class="arrow">›</span></div>`).join(''):`<div class="panel empty"><div style="font-size:34px;margin-bottom:12px">🥘</div><strong>No recipes yet</strong><p class="small">Import a recipe bundle from your AI, and all the courses will appear here.</p><button class="primary" onclick="openImport()">Import recipes</button></div>`}</div>`:mealTab==='shopping'?shoppingPage(true):timelinePage(true)}<div class="divider" style="margin-top:24px"></div><button class="outline danger" onclick="confirmDeleteMeal()">Delete meal</button>`
 }
 
 function showRecipe(i) {
@@ -929,27 +959,39 @@ function showRecipe(i) {
   if (!r) return;
   recipeOpen = true;
   syncAwake();
+  let factor = servingsFactor(m, r),
+    foot = r.instructions.length
+      ? `<button class="outline" onclick="askAbout('recipe',${i})">${icon('sparkle')}Ask AI</button><button class="outline" onclick="openFromRecipe(${i},'shopping')">${icon('list')}List</button><button class="primary cook-start" onclick="openCook(${i})">Start cooking</button>`
+      : `<button class="secondary" onclick="askAbout('recipe',${i})">${icon('sparkle')}Ask AI</button><button class="secondary" onclick="openFromRecipe(${i},'shopping')">${icon('list')}List</button><button class="primary" onclick="closeModal()">Done</button>`;
   // Full screen and large, to read from across the counter; Start cooking opens Cook mode (cook.js).
-  openModal(`<div class="recipe-screen"><div class="eyebrow">${escapeHtml(m.name)}</div><h2>${escapeHtml(r.icon)} ${escapeHtml(r.title)}</h2>${keeperBar(r, i)}${servingsBar(m, r, i)}${r.instructions.length ? `<button class="primary cook-start" onclick="openCook(${i})">Start cooking</button>` : ''}${recipeBody(r, servingsFactor(m, r))}<button class="text-btn danger" style="margin-top:6px" onclick="confirmDeleteRecipe(${i})">Delete this recipe</button></div><div class="modal-foot"><button class="secondary" onclick="askAbout('recipe',${i})">✧ Ask AI</button><button class="secondary" onclick="openFromRecipe(${i},'shopping')">Shopping list</button><button class="primary" onclick="closeModal()">Done</button></div>`, false, true)
+  openModal(`<div class="recipe-screen"><div class="recipe-topbar"><button class="text-btn recipe-back" onclick="closeModal()">← ${escapeHtml(m.name)}</button>${keeperBarInline(r, i)}</div><h2>${escapeHtml(r.icon)} ${escapeHtml(r.title)}</h2>${keeperChangedBanner(r, i)}${recipeBody(r, factor, servingsBar(m, r, i))}<button class="text-btn danger" style="margin-top:6px" onclick="confirmDeleteRecipe(${i})">Delete this recipe</button></div><div class="modal-foot">${foot}</div>`, false, true)
 }
 
 // A recipe's details, shared by the recipe screen and the keeper screen (keepers.js). factor scales the amounts.
-function recipeBody(r, factor = 1) {
+function recipeBody(r, factor = 1, beforeIngredients = '') {
   let scaledServings = r.servings > 0 ? Math.round(r.servings * factor) : 0;
   let facts = [
-    ['Prep', fmtMinutes(r.prep)],
-    ['Cook', fmtMinutes(r.cook)],
-    ['Total', r.time],
-    ['Serves', str(scaledServings || '')]
-  ].filter(f => f[1]);
-  return `${r.course?`<p class="subhead" style="margin-bottom:10px">${escapeHtml(r.course)}</p>`:''}${facts.length?`<div class="muted small" style="margin-bottom:14px">${facts.map(f=>`${f[0]}: <strong>${escapeHtml(f[1])}</strong>`).join(' &nbsp;·&nbsp; ')}</div>`:''}${r.ingredients.length?`<div class="panel"><strong>Ingredients</strong>${r.ingredients.map(x=>`<div class="checkrow"><span>${escapeHtml(x.name)}${x.notes?` <span class="muted small">(${escapeHtml(x.notes)})</span>`:''}</span><span class="qty">${escapeHtml(scaledQty(x.quantity,x.unit,factor))}</span></div>`).join('')}</div>`:''}${r.instructions.length?`<div class="panel"><strong>Instructions</strong><ol style="padding-left:20px;margin:10px 0 0;line-height:1.6;font-size:16px">${r.instructions.map(s=>`<li style="margin-bottom:8px">${escapeHtml(scaleStepText(s,r,factor))}</li>`).join('')}</ol></div>`:''}${r.ingredients.length||r.instructions.length?'':`<div class="panel"><p class="muted small" style="line-height:1.6;margin:0">No ingredients or steps are saved for this recipe. Send the meal from ChatGPT or Claude to get the full recipe.</p></div>`}${r.makeAhead?`<div class="panel"><strong>Make ahead</strong><p class="muted small" style="line-height:1.6;margin-bottom:0">${escapeHtml(r.makeAhead)}</p></div>`:''}${r.source?`<p class="muted small">Source: ${escapeHtml(r.source)}</p>`:''}`
+    r.course ? escapeHtml(r.course) : '',
+    ...[
+      ['Prep', fmtMinutes(r.prep)],
+      ['Cook', fmtMinutes(r.cook)],
+      ['Total', r.time],
+      ['Serves', str(scaledServings || '')]
+    ].filter(f => f[1]).map(f => `${f[0]}: <strong>${escapeHtml(f[1])}</strong>`)
+  ].filter(Boolean);
+  return `${facts.length?`<div class="muted small" style="margin-bottom:10px">${facts.join(' &nbsp;·&nbsp; ')}</div>`:''}${beforeIngredients}${r.ingredients.length?`<div class="panel"><strong>Ingredients</strong>${r.ingredients.map(x=>`<div class="checkrow"><span>${escapeHtml(x.name)}${x.notes?` <span class="muted small">(${escapeHtml(x.notes)})</span>`:''}</span><span class="qty">${escapeHtml(scaledQty(x.quantity,x.unit,factor))}</span></div>`).join('')}</div>`:''}${r.instructions.length?`<div class="panel"><strong>Instructions</strong><ol class="recipe-steps">${r.instructions.map(s=>`<li>${escapeHtml(scaleStepText(s,r,factor))}</li>`).join('')}</ol></div>`:''}${r.ingredients.length||r.instructions.length?'':`<div class="panel"><p class="muted small" style="line-height:1.6;margin:0">No ingredients or steps are saved for this recipe. Send the meal from ChatGPT or Claude to get the full recipe.</p></div>`}${r.makeAhead?`<div class="panel"><strong>Make ahead</strong><p class="muted small" style="line-height:1.6;margin-bottom:0">${escapeHtml(r.makeAhead)}</p></div>`:''}${r.source?`<p class="muted small">Source: ${escapeHtml(r.source)}</p>`:''}`
 }
 
-// On the recipe screen: ☆ Keep, or that it's a keeper, or an offer to update the keeper after the recipe changed.
-function keeperBar(r, i) {
-  if (keeperChanged(r)) return `<div class="panel keeper-note"><strong>★ Changed since you kept it</strong><p class="muted small" style="margin:4px 0 10px;line-height:1.5">Your keeper still has the version you saved.</p><div class="actions"><button class="outline" onclick="resolveKeeperChange(${i},false)">Keep as saved</button><button class="secondary" onclick="resolveKeeperChange(${i},true)">Update keeper</button></div></div>`;
-  if (keeperById(r.keeper)) return `<p class="keeper-tag">★ In your keepers</p>`;
-  return `<button class="outline keep-btn" onclick="keepRecipe(${i})">☆ Keep this recipe</button>`;
+// On the recipe screen: compact keeper button/tag in the header, or a banner if the recipe changed since being kept.
+function keeperBarInline(r, i) {
+  if (keeperChanged(r)) return '';
+  if (keeperById(r.keeper)) return `<span class="keeper-tag">${icon('starFill')}In your keepers</span>`;
+  return `<button class="outline keep-btn" onclick="keepRecipe(${i})">${icon('star')}Keep this recipe</button>`;
+}
+
+function keeperChangedBanner(r, i) {
+  if (!keeperChanged(r)) return '';
+  return `<div class="panel keeper-note"><strong>${icon('starFill')} Changed since you kept it</strong><p class="muted small" style="margin:4px 0 10px;line-height:1.5">Your keeper still has the version you saved.</p><div class="actions"><button class="outline" onclick="resolveKeeperChange(${i},false)">Keep as saved</button><button class="secondary" onclick="resolveKeeperChange(${i},true)">Update keeper</button></div></div>`;
 }
 
 function showRecipeTitled(title) {
@@ -970,11 +1012,11 @@ function openFromRecipe(i, p) {
 function shoppingPage(embedded = false) {
   let m = currentMeal(),
     head = embedded ? '' : `${backLink()}<div class="eyebrow">READY FOR THE STORE</div><h1 class="headline">Shopping list</h1><p class="subhead">One consolidated list for the whole meal. Check items off as you shop.</p>${mealPicker(m)}`;
-  if (!m || !m.shopping.length) return head + emptyPanel('☷', 'No shopping list yet', 'Send this meal from ChatGPT or Claude to get a combined shopping list.');
+  if (!m || !m.shopping.length) return head + emptyPanel(icon('list'), 'No shopping list yet', 'Send this meal from ChatGPT or Claude to get a combined shopping list.');
   let list = m.shopping,
     done = list.filter(x => x.checked).length,
     groups = [...new Set(list.map(x => x.group))];
-  return `${head}<div class="panel"><div class="spread"><div><strong>${list.length-done} items left</strong><div class="muted small" style="margin-top:4px">${done} of ${list.length} checked</div></div><div class="actions"><button class="outline" onclick="clearChecks()">Uncheck all</button><button class="secondary" onclick="shareListModal()">Share list</button></div></div><div style="height:6px;background:var(--track);border-radius:9px;margin-top:15px;overflow:hidden"><div style="height:100%;width:${done/list.length*100}%;background:#66845b"></div></div></div>${groups.map(g=>`<div class="panel"><div class="spread"><h3 style="font-size:17px;margin:0">${escapeHtml(g)}</h3><span class="muted small">${list.filter(x=>x.group===g).length} items</span></div>${list.map((x,i)=>({...x,i})).filter(x=>x.group===g).map(x=>`<label class="checkrow ${x.checked?'checked':''}"><input type="checkbox" ${x.checked?'checked':''} onchange="toggleItem(${x.i},this.checked)"><span><span class="checktext">${escapeHtml(x.name)}</span>${x.usedIn.length?`<span class="muted small" style="display:block;margin-top:3px">for ${x.usedIn.map(recipeLink).join(', ')}</span>`:''}</span><span class="qty">${escapeHtml(x.qty)}</span></label>`).join('')}</div>`).join('')}`;
+  return `${head}<div class="panel"><div class="spread"><div><strong>${plural(list.length - done, 'item')} left</strong><div class="muted small" style="margin-top:4px">${done} of ${list.length} checked</div></div><div class="actions"><button class="outline" onclick="clearChecks()">Uncheck all</button><button class="secondary" onclick="shareListModal()">Share list</button></div></div><div style="height:6px;background:var(--track);border-radius:9px;margin-top:15px;overflow:hidden"><div style="height:100%;width:${done/list.length*100}%;background:#66845b"></div></div></div>${groups.map(g=>`<div class="panel"><div class="spread"><h3 style="font-size:17px;margin:0">${escapeHtml(g)}</h3><span class="muted small">${plural(list.filter(x=>x.group===g).length, 'item')}</span></div>${list.map((x,i)=>({...x,i})).filter(x=>x.group===g).map(x=>`<label class="checkrow ${x.checked?'checked':''}"><input type="checkbox" data-item="${x.i}" ${x.checked?'checked':''} onchange="toggleItem(${x.i},this.checked)"><span><span class="checktext">${escapeHtml(x.name)}</span>${x.usedIn.length?`<span class="muted small" style="display:block;margin-top:3px">for ${x.usedIn.map(recipeLink).join(', ')}</span>`:''}</span><span class="qty">${escapeHtml(x.qty)}</span></label>`).join('')}</div>`).join('')}`;
 }
 
 // Hands an alarm for when cooking starts to the Clock app, which asks the user to confirm it.
@@ -989,39 +1031,39 @@ function setStartAlarm() {
 function timelinePage(embedded = false) {
   let m = currentMeal(),
     head = embedded ? '' : `${backLink()}<div class="eyebrow">COOKING MODE</div><h1 class="headline">Cooking timeline</h1><p class="subhead">A coordinated order of operations so courses finish at the right time.</p>${mealPicker(m)}`;
-  if (!m || !m.timeline.length) return head + emptyPanel('◷', 'No cooking timeline yet', 'Send this meal from ChatGPT or Claude to get a coordinated cooking order.');
+  if (!m || !m.timeline.length) return head + emptyPanel(icon('clock'), 'No cooking timeline yet', 'Send this meal from ChatGPT or Claude to get a coordinated cooking order.');
   let span = timelineSpan(m.timeline),
     serve = clockMinutes(m.serveAt),
     start = serve - span,
     titleOf = id => (m.recipes.find(r => r.id === id) || {}).title;
-  return `${head}<div class="panel"><div class="spread"><div><strong>${escapeHtml(m.name)}</strong><div class="muted small" style="margin-top:4px">Start at ${fmtClock(start)} · serve at ${fmtClock(serve)} · ${fmtMinutes(span)} total</div></div><span class="badge">${m.recipes.length} recipes</span></div><button class="primary cook-start" style="margin:14px 0 4px" onclick="openCookTimeline()">Start cooking meal</button>${window.MealkeeperAndroid && window.MealkeeperAndroid.setAlarm ? `<button class="secondary" style="margin-top:8px" onclick="setStartAlarm()">⏰ Set alarm for ${fmtClock(start)}</button>` : ''}<label class="field-label">Target serving time</label><input class="field" type="time" value="${escapeHtml(m.serveAt)}" onchange="setServeAt(this.value)"></div><div class="panel"><div class="timeline">${m.timeline.map((t,i)=>`<div class="time">${fmtClock(start+t.offset)}</div><div class="timeitem"><strong>${escapeHtml(t.task)}</strong>${t.duration?` <span class="muted small">· ${fmtMinutes(t.duration)}</span>`:''}${titleOf(t.recipeId)?`<div class="muted small" style="margin-top:3px">${recipeLink(titleOf(t.recipeId))}</div>`:''}${t.details?`<p>${escapeHtml(t.details)}</p>`:''}<button class="text-btn" style="font-size:14px;padding:6px 0 0" onclick="askAbout('step',${i})">✧ Ask AI about this step</button></div>`).join('')}<div class="time">${fmtClock(serve)}</div><div class="timeitem"><strong>Serve</strong><p>Everything should be ready now.</p></div></div><div class="divider"></div><div class="spread"><span class="muted small">${awake||cookAwake?'Your screen stays on while this timeline is open.':'Your screen may sleep while you cook.'}</span><button class="secondary" onclick="go('settings')">Configure</button></div></div>`
+  return `${head}<div class="panel"><div class="spread"><div><strong>${escapeHtml(m.name)}</strong><div class="muted small" style="margin-top:4px">Start at ${fmtClock(start)} · serve at ${fmtClock(serve)} · ${fmtMinutes(span)} total</div></div><span class="badge">${plural(m.recipes.length, 'recipe')}</span></div><button class="primary cook-start" style="margin:14px 0 4px" onclick="openCookTimeline()">Start cooking meal</button>${window.MealkeeperAndroid && window.MealkeeperAndroid.setAlarm ? `<button class="secondary" style="margin-top:8px" onclick="setStartAlarm()">${icon('alarm')}Set alarm for ${fmtClock(start)}</button>` : ''}<label class="field-label">Target serving time</label><input class="field" type="time" value="${escapeHtml(m.serveAt)}" onchange="setServeAt(this.value)"></div><div class="panel"><div class="timeline">${m.timeline.map((t,i)=>`<div class="time">${fmtClock(start+t.offset)}</div><div class="timeitem"><strong>${escapeHtml(t.task)}</strong>${t.duration?` <span class="muted small">· ${fmtMinutes(t.duration)}</span>`:''}${titleOf(t.recipeId)?`<div class="muted small" style="margin-top:3px">${recipeLink(titleOf(t.recipeId))}</div>`:''}${t.details?`<p>${escapeHtml(t.details)}</p>`:''}<button class="text-btn" style="font-size:14px;padding:6px 0 0" onclick="askAbout('step',${i})">${icon('sparkle')}Ask AI about this step</button></div>`).join('')}<div class="time">${fmtClock(serve)}</div><div class="timeitem"><strong>Serve</strong><p>Everything should be ready now.</p></div></div><div class="divider"></div><div class="spread"><span class="muted small">${awake||cookAwake?'Your screen stays on while this timeline is open.':'Your screen may sleep while you cook.'}</span><button class="secondary" onclick="go('settings')">Configure</button></div></div>`
 }
 
 function aiPage() {
   let guide = AI_GUIDES[myAi],
     step = (n, title, body) => `<div class="row" style="align-items:flex-start;margin-bottom:12px"><div class="recipe-icon" style="width:38px;height:38px;font-size:18px">${n}</div><div><strong>${title}</strong><div class="muted small" style="margin-top:4px;line-height:1.5">${body}</div></div></div>`,
     claude = myAi === 'claude',
-    skill = claude ? `<div class="panel skill-panel">${step('★', 'Easiest with Claude: add the Prompt to Pan skill', `Then “send it to the pan” works in any Claude chat, no project needed, and the meal arrives as a file: ${inAndroidApp() ? 'tap <strong>Download</strong> and choose Prompt to Pan' : 'tap <strong>Download</strong> to save it, then here tap <strong>Import</strong> and <strong>Open a file</strong>'}. Needs a paid Claude plan.`)}
+    skill = claude ? `<div class="panel skill-panel">${step(icon('starFill'), 'Easiest with Claude: add the Prompt to Pan skill', `Then “send it to the pan” works in any Claude chat, no project needed, and the meal arrives as a file: ${inAndroidApp() ? 'tap <strong>Download</strong> and choose Prompt to Pan' : 'tap <strong>Download</strong> to save it, then here tap <strong>Import</strong> and <strong>Open a file</strong>'}. Needs a paid Claude plan.`)}
 <ol style="padding-left:20px;margin:0 0 14px;line-height:1.6;font-size:16px"><li style="margin-bottom:6px">Tap <strong>Save skill file</strong> below.</li><li style="margin-bottom:6px">In Claude, check that <strong>Settings → Capabilities → Code execution and file creation</strong> is on.</li><li style="margin-bottom:6px">Open <strong>claude.ai</strong> in a browser (the Claude app has no skills screen), go to <strong>Customize → Skills</strong>, tap <strong>+</strong>, then <strong>Create skill → Upload a skill</strong>, and pick <strong>${SKILL_NAME}.zip</strong>. The skill then works in the Claude app too.</li></ol>
 <p class="muted small" style="line-height:1.5;margin:0 0 14px">Already have a Claude project for meals? Its instructions win over the skill, so copy the instructions below again and replace the old ones, or the project keeps asking for a code block.</p>
-<div class="actions"><button class="primary" onclick="saveSkill()">⤓ Save skill file</button><button class="secondary" onclick="openAi('claude')">Open Claude ↗</button></div></div>` : '';
+<div class="actions"><button class="primary" onclick="saveSkill()">${icon('download')}Save skill file</button><button class="secondary" onclick="openAi('claude')">Open Claude ↗</button></div></div>` : '';
   return `<div class="eyebrow">PLAN WITH YOUR AI</div><h1 class="headline">Brainstorm there, cook here</h1><p class="subhead">Plan meals with ChatGPT, Claude or Grok the way you normally would. When you're happy, say <strong>“send it to the pan”</strong> and the meal comes here with its recipes, shopping list and cooking timeline.</p>
-${hasApi() ? `<div class="panel">${step('✦', `Or chat with ${guide.name} right here`, hasKey(myAi) ? `Your ${guide.name} key is connected: meals you plan in the chat go straight into the app.` : `Add your own ${AI_APIS[myAi].provider} API key and ${guide.name} plans meals inside Prompt to Pan, no copying.`)}<button class="primary" onclick="${hasKey(myAi) ? `go('chat')` : `keyModal('${myAi}')`}">${hasKey(myAi) ? 'Open chat' : 'Add API key'}</button></div>` : ''}
+${hasApi() ? `<div class="panel">${step(icon('sparkle'), `Or chat with ${guide.name} right here`, hasKey(myAi) ? `Your ${guide.name} key is connected: meals you plan in the chat go straight into the app.` : `Add your own ${AI_APIS[myAi].provider} API key and ${guide.name} plans meals inside Prompt to Pan, no copying.`)}<button class="primary" onclick="${hasKey(myAi) ? `go('chat')` : `keyModal('${myAi}')`}">${hasKey(myAi) ? 'Open chat' : 'Add API key'}</button></div>` : ''}
 ${skill}<div class="panel">${step('1', claude ? 'Or set up a Claude project' : 'Set up your AI once', claude ? 'Works on any plan: give a project standing instructions, and plan your meals in its chats.' : 'Give it standing instructions, so you never have to paste a prompt into a chat.')}
 <div class="muted small" style="margin-top:4px">Your AI</div>${aiChoice()}
 <ol style="padding-left:20px;margin:0 0 14px;line-height:1.6;font-size:16px">${guide.steps.map(x => `<li style="margin-bottom:6px">${x}</li>`).join('')}</ol>
-<div class="actions"><button class="primary" onclick="copySetup()">▣ Copy instructions</button><button class="secondary" onclick="openAi(myAi)">Open ${guide.name} ↗</button></div>
+<div class="actions"><button class="primary" onclick="copySetup()">${icon('copy')}Copy instructions</button><button class="secondary" onclick="openAi(myAi)">Open ${guide.name} ↗</button></div>
 ${claude ? projectLinkField() : ''}<details style="margin-top:14px"><summary class="muted small">Show the instructions</summary><textarea class="field" rows="12" readonly style="margin-top:10px">${escapeHtml(setupInstructions(myAi))}</textarea></details></div>
 <div class="panel">${step('2', 'Plan, then send it here', `When the meal is right, say “send it to the pan”. Tap <strong>Copy</strong> on the code block it replies with, then come back here. ${!inAndroidApp() ? 'Then tap <strong>Import</strong> and <strong>Paste</strong>.' : clipOffer ? 'Prompt to Pan will offer to import it.' : 'Then tap Import and paste it. (Turn on “Offer to import copied meals” in Settings to skip this.)'}`)}
 ${inAndroidApp() ? step('↗', 'Or share it', 'Long-press the reply, tap <strong>Share</strong>, and pick Prompt to Pan.') : ''}
-<button class="secondary" onclick="openImport()">↥ Import manually</button></div>
+<button class="secondary" onclick="openImport()">${icon('upload')}Import manually</button></div>
 <div class="panel"><strong>Not set up yet?</strong><p class="muted small" style="line-height:1.5;margin:6px 0 12px">Paste this prompt at the end of any chat to send that meal over.</p>
-<div class="actions"><button class="secondary" onclick="copyPrompt()">▣ Copy prompt</button><button class="secondary" onclick="sharePrompt()">☍ Share prompt</button></div>
+<div class="actions"><button class="secondary" onclick="copyPrompt()">${icon('copy')}Copy prompt</button><button class="secondary" onclick="sharePrompt()">${icon('share')}Share prompt</button></div>
 <button class="outline" style="margin-top:12px" onclick="sendPrompt(myAi, ONE_OFF_PROMPT)">Start a new chat in ${guide.name} ↗</button></div>`
 }
 
 function settingsPage() {
-  return `<div class="eyebrow">PREFERENCES</div><h1 class="headline">Settings</h1><p class="subhead">Tune your cooking experience and recipe import behavior.</p><div class="panel"><div class="row"><div class="recipe-icon">◑</div><div style="flex:1"><strong>Appearance</strong><div class="muted small" style="margin-top:4px">Light is linen; dark is a soft olive.</div></div></div><div class="tabs" style="margin:10px 0 0">${Object.entries(APPEARANCES).map(([k, name]) => `<button class="tab ${k === appearance ? 'active' : ''}" onclick="setAppearance('${k}')">${name}</button>`).join('')}</div></div><div class="panel"><div class="spread" style="flex-wrap:nowrap"><div class="row"><div class="recipe-icon">☀</div><div><strong>Keep screen awake while cooking</strong><div class="muted small" style="margin-top:5px">Stays on while a cooking timeline or recipe is open.</div></div></div><input class="toggle" type="checkbox" ${cookAwake?'checked':''} onchange="setCookAwake(this.checked)"></div><div class="divider"></div><div class="spread" style="flex-wrap:nowrap"><div class="row"><div class="recipe-icon">◐</div><div><strong>Always keep screen awake</strong><div class="muted small" style="margin-top:5px">Stays on whenever Prompt to Pan is open. Uses more battery.</div></div></div><input class="toggle" type="checkbox" ${awake?'checked':''} onchange="setAwake(this.checked)"></div>${readStepsSetting()}</div><div class="panel"><div class="row"><div class="recipe-icon">↥</div><div style="flex:1"><strong>Import recipes</strong><div class="muted small" style="margin-top:4px">Paste a meal export from ChatGPT, Claude or another AI.</div></div><button class="secondary" onclick="openImport()">Import</button></div><div class="divider"></div><div class="row"><div class="recipe-icon">✦</div><div style="flex:1"><strong>Your AI</strong><div class="muted small" style="margin-top:4px">Used by Chat, Revise with AI and Ask AI. With an API key (AI accounts below) they answer inside the app; without one they open the AI's app.</div></div></div>${aiChoice()}<div class="row"><div class="recipe-icon">✧</div><div style="flex:1"><strong>Plan with AI</strong><div class="muted small" style="margin-top:4px">Set up the ChatGPT, Claude or Grok app to send meals here.</div></div><button class="secondary" onclick="go('ai')">Set up</button></div>${inAndroidApp() ? `<div class="divider"></div><div class="spread" style="flex-wrap:nowrap"><div class="row"><div class="recipe-icon">▣</div><div><strong>Offer to import copied meals</strong><div class="muted small" style="margin-top:5px">When you copy a meal in ChatGPT or Claude and come back, Prompt to Pan offers to import it. Android shows a notice each time it checks a new copy.</div></div></div><input class="toggle" type="checkbox" ${clipOffer?'checked':''} onchange="setClipOffer(this.checked)"></div>` : ''}</div>${aiAccountsPanel()}<div class="panel"><div class="row"><div class="recipe-icon">⛁</div><div style="flex:1"><strong>Backup & restore</strong><div class="muted small" style="margin-top:4px">Your meals and shopping checklist are saved on this device. Export a backup file to keep them safe or move them to another phone.${hasApi() ? ' AI API keys aren\'t included.' : ''}</div></div></div><div class="actions" style="margin-top:14px"><button class="primary" onclick="exportBackup()">⤓ Export backup</button><button class="secondary" onclick="restoreBackup()">⤒ Restore from file</button></div></div>${sharePanel()}`
+  return `<div class="eyebrow">PREFERENCES</div><h1 class="headline">Settings</h1><p class="subhead">Tune your cooking experience and recipe import behavior.</p><div class="panel"><div class="row"><div class="recipe-icon">${icon('contrast')}</div><div style="flex:1"><strong>Appearance</strong><div class="muted small" style="margin-top:4px">Light is linen; dark is a soft olive.</div></div></div><div class="tabs" style="margin:10px 0 0">${Object.entries(APPEARANCES).map(([k, name]) => `<button class="tab ${k === appearance ? 'active' : ''}" onclick="setAppearance('${k}')">${name}</button>`).join('')}</div></div><div class="panel"><div class="spread" style="flex-wrap:nowrap"><div class="row"><div class="recipe-icon">${icon('sun')}</div><div><strong>Keep screen awake while cooking</strong><div class="muted small" style="margin-top:5px">Stays on while a cooking timeline or recipe is open.</div></div></div><input class="toggle" type="checkbox" ${cookAwake?'checked':''} onchange="setCookAwake(this.checked)"></div><div class="divider"></div><div class="spread" style="flex-wrap:nowrap"><div class="row"><div class="recipe-icon">${icon('sun')}</div><div><strong>Always keep screen awake</strong><div class="muted small" style="margin-top:5px">Stays on whenever Prompt to Pan is open. Uses more battery.</div></div></div><input class="toggle" type="checkbox" ${awake?'checked':''} onchange="setAwake(this.checked)"></div>${readStepsSetting()}</div><div class="panel"><div class="row"><div class="recipe-icon">${icon('upload')}</div><div style="flex:1"><strong>Import recipes</strong><div class="muted small" style="margin-top:4px">Paste a meal export from ChatGPT, Claude or another AI.</div></div><button class="secondary" onclick="openImport()">Import</button></div><div class="divider"></div><div class="row"><div class="recipe-icon">${icon('sparkle')}</div><div style="flex:1"><strong>Your AI</strong><div class="muted small" style="margin-top:4px">Used by Chat, Revise with AI and Ask AI. With an API key (AI accounts below) they answer inside the app; without one they open the AI's app.</div></div></div>${aiChoice()}<div class="row"><div class="recipe-icon">${icon('sparkle')}</div><div style="flex:1"><strong>Plan with AI</strong><div class="muted small" style="margin-top:4px">Set up the ChatGPT, Claude or Grok app to send meals here.</div></div><button class="secondary" onclick="go('ai')">Set up</button></div>${inAndroidApp() ? `<div class="divider"></div><div class="spread" style="flex-wrap:nowrap"><div class="row"><div class="recipe-icon">${icon('copy')}</div><div><strong>Offer to import copied meals</strong><div class="muted small" style="margin-top:5px">When you copy a meal in ChatGPT or Claude and come back, Prompt to Pan offers to import it. Android shows a notice each time it checks a new copy.</div></div></div><input class="toggle" type="checkbox" ${clipOffer?'checked':''} onchange="setClipOffer(this.checked)"></div>` : ''}</div>${aiAccountsPanel()}<div class="panel"><div class="row"><div class="recipe-icon">${icon('backup')}</div><div style="flex:1"><strong>Backup & restore</strong><div class="muted small" style="margin-top:4px">Your meals and shopping checklist are saved on this device. Export a backup file to keep them safe or move them to another phone.${hasApi() ? ' AI API keys aren\'t included.' : ''}</div></div></div><div class="actions" style="margin-top:14px"><button class="primary" onclick="exportBackup()">${icon('download')}Export backup</button><button class="secondary" onclick="restoreBackup()">${icon('upload')}Restore from file</button></div></div>${sharePanel()}`
 }
 
 // ---- Sharing the app ----
@@ -1034,7 +1076,7 @@ const SITE_URL = 'https://jimbo-yo.github.io/MealkeeperAndroid/';
 let shareQrOpen = false;
 
 function sharePanel() {
-  return `<div class="panel share-panel"><div class="row"><div class="recipe-icon">⇪</div><div style="flex:1"><strong>Share Prompt to Pan</strong><div class="muted small" style="margin-top:4px">Send the link, or let someone scan the QR code with their phone's camera. It opens Prompt to Pan's page, with how to install it on an iPhone.</div></div></div><div class="actions" style="margin-top:14px"><button class="secondary" onclick="shareSite()">☍ Share link</button><button class="outline" onclick="copyText(SITE_URL, 'Link copied')">Copy link</button></div><details class="share-qr-toggle" ${shareQrOpen ? 'open' : ''} ontoggle="shareQrOpen=this.open;this.querySelector('summary').textContent=(this.open?'Hide':'Show')+' QR code'"><summary>${shareQrOpen ? 'Hide' : 'Show'} QR code</summary><div class="share-qr">${qrSvg(SITE_URL, 'QR code for ' + SITE_URL)}</div><p class="muted small share-url">${SITE_URL}</p></details></div>`;
+  return `<div class="panel share-panel"><div class="row"><div class="recipe-icon">${icon('share')}</div><div style="flex:1"><strong>Share Prompt to Pan</strong><div class="muted small" style="margin-top:4px">Send the link, or let someone scan the QR code with their phone's camera. It opens Prompt to Pan's page, with how to install it on an iPhone.</div></div></div><div class="actions" style="margin-top:14px"><button class="secondary" onclick="shareSite()">${icon('share')}Share link</button><button class="outline" onclick="copyText(SITE_URL, 'Link copied')">Copy link</button></div><details class="share-qr-toggle" ${shareQrOpen ? 'open' : ''} ontoggle="shareQrOpen=this.open;this.querySelector('summary').textContent=(this.open?'Hide':'Show')+' QR code'"><summary>${shareQrOpen ? 'Hide' : 'Show'} QR code</summary><div class="share-qr">${qrSvg(SITE_URL, 'QR code for ' + SITE_URL)}</div><p class="muted small share-url">${SITE_URL}</p></details></div>`;
 }
 
 function shareSite() {
@@ -1057,7 +1099,7 @@ function backLink() {
 // A recipe name that opens the recipe over the current screen. It sits inside a shopping-list <label>, so it
 // stops the click from also ticking the item.
 function recipeLink(title) {
-  return `<span class="recipe-link" onclick="event.preventDefault();event.stopPropagation();showRecipeTitled(this.textContent)">${escapeHtml(title)}</span>`;
+  return `<button type="button" class="recipe-link" onclick="event.preventDefault();event.stopPropagation();showRecipeTitled(this.textContent)">${escapeHtml(title)}</button>`;
 }
 
 // The "Your AI" switch, shared by Settings and the Plan with AI screen.
@@ -1069,8 +1111,8 @@ function mealPicker(m) {
   return meals.length < 2 ? '' : `<label class="field-label" style="margin-top:0">Meal</label><select class="field" style="margin-bottom:18px" onchange="pickMeal(Number(this.value))">${meals.map(x=>`<option value="${x.id}" ${x===m?'selected':''}>${escapeHtml(x.name)}</option>`).join('')}</select>`
 }
 
-function emptyPanel(icon, title, text) {
-  return `<div class="panel empty"><div style="font-size:34px;margin-bottom:12px">${icon}</div><strong>${title}</strong><p class="small">${text}</p><button class="primary" onclick="go('ai')">✧ Plan with AI</button></div>`
+function emptyPanel(iconHtml, title, text) {
+  return `<div class="panel empty"><div style="font-size:34px;margin-bottom:12px">${iconHtml}</div><strong>${title}</strong><p class="small">${text}</p><button class="primary" onclick="go('ai')">${icon('sparkle')}Plan with AI</button></div>`
 }
 
 // ---- Actions ----
@@ -1104,7 +1146,7 @@ function addMeal() {
 }
 
 function openImport() {
-  openModal(`<h2>Import AI-generated recipes</h2><p class="subhead" style="margin-bottom:12px">Paste the structured export from ChatGPT, Claude, or another assistant. You can also load the sample to explore the flow.</p><label class="field-label">Recipe export (JSON or readable format)</label><textarea id="import-area" class="field" placeholder="Paste your recipe export here…" rows="7">${escapeHtml(importText)}</textarea><div class="actions" style="margin-top:12px">${canPaste() ? '<button class="secondary" onclick="pasteImport()">▣ Paste</button>' : ''}<button class="secondary" onclick="restoreBackup()">⤒ Open a file</button><button class="secondary" onclick="document.getElementById('import-area').value=sampleExport">Load sample export</button><button class="outline" onclick="closeModal();go('ai')">Set up your AI</button></div><div class="modal-foot"><button class="outline" onclick="closeModal()">Cancel</button><button class="primary" onclick="doImport()">Import recipes →</button></div>`)
+  openModal(`<h2>Import AI-generated recipes</h2><p class="subhead" style="margin-bottom:12px">Paste the structured export from ChatGPT, Claude, or another assistant. You can also load the sample to explore the flow.</p><label class="field-label">Recipe export (JSON or readable format)</label><textarea id="import-area" class="field" placeholder="Paste your recipe export here…" rows="7">${escapeHtml(importText)}</textarea><div class="actions" style="margin-top:12px">${canPaste() ? `<button class="secondary" onclick="pasteImport()">${icon('copy')}Paste</button>` : ''}<button class="secondary" onclick="restoreBackup()">${icon('upload')}Open a file</button><button class="secondary" onclick="document.getElementById('import-area').value=sampleExport">Load sample export</button><button class="outline" onclick="closeModal();go('ai')">Set up your AI</button></div><div class="modal-foot"><button class="outline" onclick="closeModal()">Cancel</button><button class="primary" onclick="doImport()">Import recipes →</button></div>`)
 }
 
 // The web version can't watch the clipboard (iPhones don't let pages read it unasked), so the import dialog has a Paste
@@ -1165,7 +1207,7 @@ function importMeals(parsed, mode = 'update') {
     openMeal(all[0].id);
   } else {
     if (all.length) selectedMeal = all[all.length - 1].id;
-    notify([updated.length && `Updated ${updated.length}`, added.length && `imported ${added.length}`].filter(Boolean).join(', ') + ' meal collection(s).');
+    notify([updated.length && `Updated ${updated.length}`, added.length && `imported ${added.length}`].filter(Boolean).join(', ') + ` ${all.length === 1 ? 'meal collection' : 'meal collections'}.`);
     mealsTab = 'meals';
     go('meals');
   }
@@ -1182,7 +1224,7 @@ function offerImport(text, source) {
     first = obj(parsed.meals[0]),
     matches = parsed.meals.map(existingMealFor).filter(Boolean),
     title = n === 1 ? str(first.name) || 'this meal' : `${n} meals`,
-    detail = n === 1 ? [`${arr(first.recipes).length} recipes`, arr(first.shopping_list).length && `${arr(first.shopping_list).length} shopping items`, arr(first.timeline).length && 'cooking timeline'].filter(Boolean).join(' · ') : parsed.meals.map(m => str(obj(m).name) || 'Untitled meal').join(', '),
+    detail = n === 1 ? [plural(arr(first.recipes).length, 'recipe'), arr(first.shopping_list).length && plural(arr(first.shopping_list).length, 'shopping item'), arr(first.timeline).length && 'cooking timeline'].filter(Boolean).join(' · ') : parsed.meals.map(m => str(obj(m).name) || 'Untitled meal').join(', '),
     notNow = `<button class="outline" onclick="pendingImport=null;closeModal()">Not now</button>`,
     buttons = matches.length ?
     `${notNow}<button class="secondary" onclick="confirmImport('copy')">Save as new</button><button class="primary" onclick="confirmImport('update')">Update</button>` :
@@ -1274,7 +1316,7 @@ function confirmDeleteMeal() {
   if (!m) return;
   let unkept = unkeptRecipes(m),
     keep = unkept.length ? `<div class="panel"><strong>Keep any of these recipes first?</strong><p class="muted small" style="margin:4px 0 6px">Ticked recipes are saved to your keepers.</p>${unkept.map(r => `<label class="checkrow"><input type="checkbox" class="keep-pick" value="${escapeHtml(r.id)}"><span>${escapeHtml(r.title)}</span></label>`).join('')}</div>` : '';
-  openModal(`<h2>Delete “${escapeHtml(m.name)}”?</h2><p class="subhead">The meal goes with its ${m.recipes.length} recipe(s), shopping list and timeline. This can't be undone, but restoring a backup (Settings) brings it back.</p>${keep}<div class="modal-foot"><button class="outline" onclick="closeModal()">Cancel</button><button class="primary danger-fill" onclick="deleteMeal(${m.id})">Delete meal</button></div>`, true);
+  openModal(`<h2>Delete “${escapeHtml(m.name)}”?</h2><p class="subhead">The meal goes with its ${plural(m.recipes.length, 'recipe')}, shopping list and timeline. This can't be undone, but restoring a backup (Settings) brings it back.</p>${keep}<div class="modal-foot"><button class="outline" onclick="closeModal()">Cancel</button><button class="primary danger-fill" onclick="deleteMeal(${m.id})">Delete meal</button></div>`, true);
 }
 
 function deleteMeal(id) {
@@ -1288,7 +1330,7 @@ function deleteMeal(id) {
   closeModal();
   page = 'meals';
   render();
-  notify(kept ? `Deleted “${gone.name}”, kept ${kept} recipe(s)` : `Deleted “${gone.name}”`);
+  notify(kept ? `Deleted “${gone.name}”, kept ${plural(kept, 'recipe')}` : `Deleted “${gone.name}”`);
 }
 
 // What deleting recipe i takes with it: its timeline steps, and shopping items that no other recipe uses.
@@ -1303,7 +1345,7 @@ function recipeDeletion(m, i) {
 
 function confirmDeleteRecipe(i) {
   let m = currentMeal(), {r, steps, items} = recipeDeletion(m, i),
-    also = [items.length && `${items.length} shopping item(s) only it uses`, steps.length && `${steps.length} timeline step(s)`].filter(Boolean).join(' and ');
+    also = [items.length && `${plural(items.length, 'shopping item')} only it uses`, steps.length && plural(steps.length, 'timeline step')].filter(Boolean).join(' and ');
   openModal(`<h2>Delete “${escapeHtml(r.title)}”?</h2><p class="subhead">It comes out of ${escapeHtml(m.name)}${also ? `, along with ${also}` : ''}.</p><div class="modal-foot"><button class="outline" onclick="showRecipe(${i})">Cancel</button><button class="primary danger-fill" onclick="deleteRecipe(${i})">Delete recipe</button></div>`, true);
 }
 
@@ -1322,8 +1364,13 @@ function deleteRecipe(i) {
 function toggleItem(i, v) {
   let m = currentMeal();
   if (m && m.shopping[i]) {
+    let keepFocus = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.item === String(i);
     m.shopping[i].checked = v;
-    render()
+    render();
+    if (keepFocus) {
+      let el = document.querySelector(`#main input[data-item="${i}"]`);
+      if (el) el.focus();
+    }
   }
 }
 
@@ -1431,7 +1478,7 @@ function aiModal(eyebrow, title, intro, placeholder, chips, build, after, about)
   let name = AI_GUIDES[myAi].name, inApp = hasKey(myAi),
     // Without a key, Claude can be asked inside the user's project (a share can only start an ordinary chat).
     toProject = !inApp && myAi === 'claude' && !!claudeProject;
-  openModal(`<div class="eyebrow">${eyebrow}</div><h2>${escapeHtml(title)}</h2><p class="subhead" style="margin-bottom:12px">${intro}</p><textarea id="ai-request" class="field" rows="3" style="min-height:90px" placeholder="${escapeHtml(placeholder)}"></textarea><div class="actions" style="margin-top:10px">${chips.map(c => `<button class="outline" style="font-size:14px;padding:7px 12px" onclick="document.getElementById('ai-request').value=this.textContent">${escapeHtml(c)}</button>`).join('')}</div><p class="muted small" style="margin:14px 0 0">${inApp ? `${name} answers here in the app.` : toProject ? `Ask in your ${name} project, or in a new chat.` : `Opens a new chat in ${name}.`} <button class="text-btn" style="font-size:14px" onclick="closeModal();go('settings')">Change</button></p><div class="modal-foot">${toProject ? `<button class="secondary" onclick="sendToAi()">New chat ↗</button><button class="primary" onclick="sendToProject()">Ask in my project ↗</button>` : `<button class="primary" onclick="sendToAi()">Ask ${name}${inApp ? '' : ' ↗'}</button>`}</div>`);
+  openModal(`<div class="eyebrow">${eyebrow}</div><h2>${escapeHtml(title)}</h2><p class="subhead" style="margin-bottom:12px">${intro}</p><textarea id="ai-request" class="field" rows="3" style="min-height:90px" placeholder="${escapeHtml(placeholder)}"></textarea><div class="actions" style="margin-top:10px">${chips.map(c => `<button class="outline" style="font-size:14px;padding:7px 12px" onclick="document.getElementById('ai-request').value=this.textContent">${escapeHtml(c)}</button>`).join('')}</div><p class="muted small" style="margin:14px 0 0">${inApp ? `${name} answers here in the app.` : toProject ? `Ask in your ${name} project, or in a new chat.` : `Opens a new chat in ${name}.`} <button class="text-btn" style="font-size:14px" onclick="closeModal();go('settings')">Change</button></p><div class="modal-foot"><button class="outline" onclick="closeModal()">Cancel</button>${toProject ? `<button class="secondary" onclick="sendToAi()">New chat ↗</button><button class="primary" onclick="sendToProject()">Ask in my project ↗</button>` : `<button class="primary" onclick="sendToAi()">Ask ${name}${inApp ? '' : ' ↗'}</button>`}</div>`);
 }
 
 function sendToAi() {
@@ -1638,6 +1685,13 @@ document.addEventListener('visibilitychange', () => {
 });
 
 // ---- Startup ----
+
+document.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.getAttribute && e.target.getAttribute('role') === 'button') {
+    e.preventDefault();
+    e.target.click();
+  }
+});
 
 // The chat's message box sits on top of the bottom nav (see .composer in app.css), whose height changes with the
 // gesture-bar inset MainActivity sends. That inset is padding, so watch the border box: the content box doesn't change.

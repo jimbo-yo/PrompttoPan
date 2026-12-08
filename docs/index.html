@@ -9,8 +9,8 @@
 <style>
   @font-face { font-family: Satisfy; src: url(fonts/Satisfy-Regular.woff2) format("woff2"); font-display: swap; }
   @font-face { font-family: "Space Mono"; src: url(fonts/SpaceMono-Bold.woff2) format("woff2"); font-weight: 700; font-display: swap; }
-  :root { --bg: #F3EADB; --surface: #FBF7F0; --line: #E4D9C6; --text: #2B2A26; --muted: #6B665C; --accent: #496548; }
-  @media (prefers-color-scheme: dark) { :root { --bg: #232A24; --surface: #2E372F; --line: #3B463C; --text: #EFE8DA; --muted: #B5AE9F; --accent: #9CC29A; } }
+  :root { --bg: #F3EADB; --surface: #FBF7F0; --line: #E4D9C6; --text: #2B2A26; --muted: #585F55; --accent: #496548; --primary-bg: #496548; --primary-ink: #ffffff; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #232A24; --surface: #2E372F; --line: #3B463C; --text: #EFE8DA; --muted: #B5AE9F; --accent: #9CC29A; --primary-bg: #7FA377; --primary-ink: #141C13; } }
   body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 system-ui, sans-serif; }
   main { max-width: 680px; margin: 0 auto; padding: 40px 16px 64px; }
   header { display: flex; align-items: center; gap: 16px; }
@@ -20,12 +20,17 @@
   .prompt::after { content: "_" / ""; color: #D2704A; animation: blink 1.1s steps(1) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { .prompt::after { animation: none; } }
-  .lead { font-size: 1.2em; margin: 24px 0 32px; }
+  .lead { font-size: 1.2em; margin: 24px 0 20px; }
+  .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin: 0 0 32px; }
+  .btn-primary { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 99px; background: var(--primary-bg); color: var(--primary-ink); font-weight: 700; text-decoration: none; }
+  .btn-primary:hover { filter: brightness(.95); }
   .features { display: grid; gap: 12px; padding: 0; list-style: none; }
   .features li { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; }
   .features strong { display: block; }
+  .callout { margin-top: 20px; padding: 14px 18px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
   .muted { color: var(--muted); }
   a { color: var(--accent); }
+  a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .qr { margin-top: 16px; }
   .qr summary { color: var(--accent); cursor: pointer; width: fit-content; }
   .qr div { display: flex; align-items: center; gap: 16px; margin-top: 12px; }
@@ -43,6 +48,11 @@
 
 <p class="lead">The cooking side of planning meals with AI. Brainstorm a dinner with Claude, ChatGPT or Grok, then cook from its recipes, shopping list and timeline.</p>
 
+<div class="hero-actions">
+  <a class="btn-primary" href="app/">Open the web app →</a>
+  <span class="muted">Free, works offline · Android app coming soon to Google Play</span>
+</div>
+
 <ul class="features">
   <li><strong>Plan it in a chat</strong><span class="muted">Chat in the app with your own API key. When the plan is right, tap Send to pan and the meal lands in your collection. Or use the AI's own app and bring the meal over with a tap.</span></li>
   <li><strong>Hands-free Cook mode</strong><span class="muted">One step at a time in large type—for a single dish, a saved keeper, or the whole meal timeline—with scaled amounts written right into each step, built-in timers, and voice commands.</span></li>
@@ -50,9 +60,7 @@
   <li><strong>Private by design</strong><span class="muted">No account, no ads, no tracking. Your meals stay in your browser or on your phone, and chat messages go straight to the AI you connect.</span></li>
 </ul>
 
-<p class="muted"><a href="app/">Open the web app</a> · Android app coming soon to Google Play.</p>
-
-<p class="muted"><strong>On iPhone or iPad:</strong> open the web app in Safari, tap Share, then Add to Home Screen. Prompt to Pan then opens full screen like an app, and your meals stay on your phone.</p>
+<p class="callout muted"><strong>On iPhone or iPad:</strong> open the web app in Safari, tap Share, then Add to Home Screen. Prompt to Pan then opens full screen like an app, and your meals stay on your phone.</p>
 
 
 <footer>

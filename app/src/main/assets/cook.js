@@ -539,11 +539,15 @@ function timerBarHtml() {
   return `<div class="cook-timers" aria-live="polite">${cook.timers.map(t => {
     let left = t.done ? 0 : t.paused ? t.remainingMs : Math.max(0, t.endAt - now);
     return `<div class="cook-timer-chip${t.done ? ' done' : t.paused ? ' paused' : ''}" data-timer-id="${t.id}">
-      <span class="cook-timer-label">${escapeHtml(t.label)}</span>
-      <strong class="cook-timer-time">${t.done ? 'Done!' : fmtTimer(left)}</strong>
-      ${t.done ? '' : `<button type="button" class="outline cook-timer-btn" onclick="toggleCookTimer(${t.id})">${t.paused ? 'Resume' : 'Pause'}</button>`}
-      <button type="button" class="outline cook-timer-btn" onclick="bumpCookTimer(${t.id},60)" aria-label="Add 1 minute">+1m</button>
-      <button type="button" class="outline cook-timer-btn" onclick="dismissCookTimer(${t.id})" aria-label="Dismiss timer">✕</button>
+      <div class="cook-timer-info">
+        <span class="cook-timer-label">${escapeHtml(t.label)}</span>
+        <strong class="cook-timer-time">${t.done ? 'Done!' : fmtTimer(left)}</strong>
+      </div>
+      <div class="cook-timer-controls">
+        ${t.done ? '' : `<button type="button" class="outline cook-timer-btn" onclick="toggleCookTimer(${t.id})">${t.paused ? 'Resume' : 'Pause'}</button>`}
+        <button type="button" class="outline cook-timer-btn" onclick="bumpCookTimer(${t.id},60)" aria-label="Add 1 minute">+1m</button>
+        <button type="button" class="outline cook-timer-btn" onclick="dismissCookTimer(${t.id})" aria-label="Dismiss timer">✕</button>
+      </div>
     </div>`;
   }).join('')}</div>`;
 }
@@ -552,7 +556,7 @@ function stepTimersHtmlFromList(timers) {
   if (!timers.length) return '';
   let hasClock = !!(window.MealkeeperAndroid && window.MealkeeperAndroid.setTimer);
   return `<div class="cook-step-timers">${timers.map(t =>
-    `<div class="cook-timer-offer"><button type="button" class="secondary cook-timer-start${flashed('timer')}" onclick="startCookTimer(${t.seconds},'${escapeHtml(t.label)}')">⏱ Start ${escapeHtml(t.label)} timer</button>${hasClock ? `<button type="button" class="outline cook-timer-clock" onclick="openSystemTimer(${t.seconds},'${escapeHtml(t.label)}')" aria-label="Open ${escapeHtml(t.label)} timer in Clock app">Clock ↗</button>` : ''}</div>`
+    `<div class="cook-timer-offer"><button type="button" class="secondary cook-timer-start${flashed('timer')}" onclick="startCookTimer(${t.seconds},'${escapeHtml(t.label)}')">${icon('timer')}Start ${escapeHtml(t.label)} timer</button>${hasClock ? `<button type="button" class="outline cook-timer-clock" onclick="openSystemTimer(${t.seconds},'${escapeHtml(t.label)}')" aria-label="Open ${escapeHtml(t.label)} timer in Clock app">Clock ↗</button>` : ''}</div>`
   ).join('')}</div>`;
 }
 
@@ -729,6 +733,31 @@ function openCookTimeline(startStep = 0) {
   startCookSession({mode: 'timeline', meal: m.id, recipe: null, keeper: null, step});
 }
 
+function hasActiveCookTimers() {
+  return !!(cook && cook.timers.some(t => !t.done));
+}
+
+function requestCloseCook() {
+  let c = cookingState();
+  if (!c) return closeCook();
+  if (hasActiveCookTimers() && cook.step < cookStepCount(c)) {
+    cook.sheet = 'exit';
+    renderCook();
+    return;
+  }
+  closeCook();
+}
+
+function cookExitSheetHtml() {
+  let active = cook.timers.filter(t => !t.done).length;
+  return `<div class="cook-sheet-bg" onclick="if(event.target===this)cookSheet(false)"><div class="cook-sheet" role="dialog" aria-label="Leave Cook mode">
+    <h3>Leave Cook mode?</h3>
+    <p class="subhead" style="margin-bottom:14px">You have ${plural(active, 'active timer')} running. Leaving Cook mode stops ${active === 1 ? 'it' : 'them'}.</p>
+    <button class="primary" style="width:100%;justify-content:center;min-height:52px;font-size:18px" onclick="cookSheet(false)">Keep cooking</button>
+    <button class="outline danger" style="width:100%;margin-top:10px;min-height:52px;font-size:17px" onclick="closeCook()">Leave &amp; stop ${active === 1 ? 'timer' : 'timers'}</button>
+  </div></div>`;
+}
+
 function closeCook() {
   clearTimeout(window._cookFlash);
   clearTimerTick();
@@ -868,7 +897,7 @@ function renderCookTimeline(el, m, bodyTop, sheetTop) {
       <h3>Meal timeline overview</h3>
       <p class="muted small" style="margin:0 0 10px">Start at <strong>${escapeHtml(fmtClock(start))}</strong> · serve at <strong>${escapeHtml(fmtClock(serve))}</strong> · ${escapeHtml(fmtMinutes(span))} total</p>
       <div class="cook-overview-serve"><label class="field-label" style="margin:0" for="cook-serve-at">Target serving time</label><input id="cook-serve-at" class="field" type="time" value="${escapeHtml(m.serveAt)}" onchange="setCookServeAt(this.value)"></div>
-      ${hasAlarm ? `<button class="secondary" style="margin:0 0 12px" onclick="setStartAlarm()">⏰ Set alarm for ${escapeHtml(fmtClock(start))}</button>` : ''}
+      ${hasAlarm ? `<button class="secondary" style="margin:0 0 12px" onclick="setStartAlarm()">${icon('alarm')}Set alarm for ${escapeHtml(fmtClock(start))}</button>` : ''}
       <div class="cook-overview-list">${m.timeline.map((step, k) => {
         let dish = timelineLinkedRecipe(m, step);
         return `<button type="button" class="cook-overview-row${k === i ? ' now' : k < i ? ' done' : ''}" onclick="cookGoTo(${k})"><span class="cook-ov-time">${escapeHtml(fmtClock(start + step.offset))}</span><span class="cook-ov-main"><strong>${escapeHtml(step.task)}</strong>${dish || step.duration ? `<span class="muted small">${escapeHtml([dish && dish.title, step.duration && fmtMinutes(step.duration)].filter(Boolean).join(' · '))}</span>` : ''}</span></button>`;
@@ -881,10 +910,12 @@ function renderCookTimeline(el, m, bodyTop, sheetTop) {
       <ol class="cook-dish-steps">${linked.instructions.map(s => `<li>${escapeHtml(scaleStepText(s, linked, factor))}</li>`).join('')}</ol>
       ${linkedIdx >= 0 ? `<button class="primary" style="width:100%;justify-content:center;margin-top:10px" onclick="openCook(${linkedIdx})">Cook just this dish</button>` : ''}
       <button class="secondary" onclick="cookSheet(false)">Close</button></div></div>`;
+  } else if (cook.sheet === 'exit') {
+    sheet = cookExitSheetHtml();
   }
 
   let hasTimers = !!(cook.timers.length || (t && timelineStepTimers(t).length));
-  el.innerHTML = `<div class="cook-top"><button class="outline" onclick="closeCook()">Exit</button><strong class="cook-title">${escapeHtml(m.name)}</strong>${voiceButton()}</div>
+  el.innerHTML = `<div class="cook-top"><button class="outline" onclick="requestCloseCook()">Exit</button><strong class="cook-title">${escapeHtml(m.name)}</strong>${voiceButton()}</div>
     <div class="cook-progress" aria-label="Meal timeline steps">${m.timeline.map((_, k) => `<button type="button" class="cook-seg" onclick="cookGoTo(${k})" aria-label="Step ${k + 1} of ${n}"${k === i ? ' aria-current="step"' : ''}><i class="${k < i ? 'done' : k === i ? 'now' : ''}"></i></button>`).join('')}</div>
     <div class="cook-tl-bar"><span>Start <strong>${escapeHtml(fmtClock(start))}</strong> · Serve <strong>${escapeHtml(fmtClock(serve))}</strong></span><button type="button" class="outline cook-tl-ov-btn${flashed('overview')}" onclick="cookSheet('overview')">Overview</button></div>
     ${timerBarHtml()}
@@ -926,13 +957,13 @@ function renderCook(resetBodyScroll = false) {
        <p class="cook-next">${i + 1 < n ? `<strong>Next:</strong> ${escapeHtml(scaleStepText(r.instructions[i + 1], r, factor))}` : '<strong>Last step.</strong>'}</p>
        ${r.ingredients.length ? `<button class="text-btn cook-show${flashed('ingredients', 'close')}" onclick="cookSheet('ingredients')">Show ingredients</button>` : ''}`;
   let uses = done ? [] : stepIngredients(r, i);
-  let sheet = !cook.sheet ? '' : `<div class="cook-sheet-bg" onclick="if(event.target===this)cookSheet(false)"><div class="cook-sheet" role="dialog" aria-label="Ingredients">
+  let sheet = !cook.sheet ? '' : cook.sheet === 'exit' ? cookExitSheetHtml() : `<div class="cook-sheet-bg" onclick="if(event.target===this)cookSheet(false)"><div class="cook-sheet" role="dialog" aria-label="Ingredients">
        ${uses.length ? `<h3>For step ${i + 1}</h3>${uses.map(x => cookIngredientRow(r, x, factor, true)).join('')}` : ''}
        <h3>${uses.length ? 'Everything in this recipe' : 'Ingredients'}</h3>${r.ingredients.map(x => cookIngredientRow(r, x, factor, false)).join('')}
        <p class="muted small">Tap an ingredient once it's in.</p>
        <button class="secondary" onclick="cookSheet(false)">Close</button></div></div>`;
   let hasTimers = !!(cook.timers.length || (i < n && stepTimers(r.instructions[i]).length));
-  el.innerHTML = `<div class="cook-top"><button class="outline" onclick="closeCook()">Exit</button><strong class="cook-title">${escapeHtml(r.title)}</strong>${voiceButton()}</div>
+  el.innerHTML = `<div class="cook-top"><button class="outline" onclick="requestCloseCook()">Exit</button><strong class="cook-title">${escapeHtml(r.title)}</strong>${voiceButton()}</div>
     <div class="cook-progress" aria-label="Recipe steps">${r.instructions.map((_, k) => `<button type="button" class="cook-seg" onclick="cookGoTo(${k})" aria-label="Step ${k + 1} of ${n}"${k === i ? ' aria-current="step"' : ''}><i class="${k < i ? 'done' : k === i ? 'now' : ''}"></i></button>`).join('')}</div>
     ${timerBarHtml()}
     ${voiceStatus(hasTimers, false)}
@@ -949,7 +980,7 @@ function renderCook(resetBodyScroll = false) {
 function cookBack() {
   if (!cook) return false;
   if (cook.sheet) cookSheet(false);
-  else closeCook();
+  else requestCloseCook();
   return true;
 }
 
@@ -1185,7 +1216,7 @@ function voiceButton() {
       : '<button class="primary cook-voice" onclick="toggleCookVoice()" aria-pressed="true">Voice on</button>';
   }
   if (hasWebReadAloud()) {
-    return '<button class="outline cook-read" onclick="readCurrentStepAloud()" aria-label="Read step aloud">🔊 Read</button>';
+    return `<button class="outline cook-read" onclick="readCurrentStepAloud()" aria-label="Read step aloud">${icon('volume')}Read</button>`;
   }
   return '';
 }
@@ -1447,7 +1478,7 @@ function spokenTimelineIngredients(m, i) {
 // Settings: wherever voice control exists (the Android app or a browser with Web Speech).
 function readStepsSetting() {
   if (!hasCookVoice()) return '';
-  return `<div class="divider"></div><div class="spread" style="flex-wrap:nowrap"><div class="row"><div class="recipe-icon">♪</div><div><strong>Read steps aloud</strong><div class="muted small" style="margin-top:5px">When voice control is on in Cook mode, each step is read out with its amounts. Talk over it to give the next command.</div></div></div><input class="toggle" type="checkbox" ${readSteps ? 'checked' : ''} onchange="setReadSteps(this.checked)"></div>`;
+  return `<div class="divider"></div><div class="spread" style="flex-wrap:nowrap"><div class="row"><div class="recipe-icon">${icon('volume')}</div><div><strong>Read steps aloud</strong><div class="muted small" style="margin-top:5px">When voice control is on in Cook mode, each step is read out with its amounts. Talk over it to give the next command.</div></div></div><input class="toggle" type="checkbox" ${readSteps ? 'checked' : ''} onchange="setReadSteps(this.checked)"></div>`;
 }
 
 function setReadSteps(v) {
